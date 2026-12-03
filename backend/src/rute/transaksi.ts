@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import type { Basis } from '../db/koneksi.js';
+import { ambilNasabah } from '../db/nasabah.js';
 import { ambilTransaksi, cariTransaksi, simpanTransaksi } from '../db/transaksi.js';
 import { galat } from '../galat.js';
 import { kirimDaftar, kirimObjek } from '../http/balasan.js';
 import { buatTransaksi, halaman, saringWaktu, uuid } from '../http/validasi.js';
+import { buktiSetoranKePdf } from '../laporan/pdfDokumen.js';
 
 export function ruteTransaksi(basis: Basis): Router {
   const router = Router();
@@ -52,6 +54,23 @@ export function ruteTransaksi(basis: Basis): Router {
       const baris = await ambilTransaksi(basis, uuid.parse(req.params.id));
       if (!baris) throw galat.transaksiTidakDitemukan();
       kirimObjek(res, baris);
+    } catch (kesalahan) {
+      next(kesalahan);
+    }
+  });
+
+  router.get('/:id/bukti-pdf', async (req, res, next) => {
+    try {
+      const id = uuid.parse(req.params.id);
+      const baris = await ambilTransaksi(basis, id);
+      if (!baris) throw galat.transaksiTidakDitemukan();
+      const nasabah = await ambilNasabah(basis, baris.id_nasabah);
+      const pdf = await buktiSetoranKePdf(baris, nasabah?.nama ?? 'Nasabah');
+      res
+        .status(200)
+        .type('application/pdf')
+        .attachment(`bukti-setoran-${id}.pdf`)
+        .send(pdf);
     } catch (kesalahan) {
       next(kesalahan);
     }

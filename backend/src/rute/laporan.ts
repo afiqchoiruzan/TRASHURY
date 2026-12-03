@@ -1,8 +1,9 @@
 import { Router } from 'express';
+import { hitungAkurasiAi, hitungForecastingSetoran } from '../db/analitik.js';
 import type { Basis } from '../db/koneksi.js';
 import { rekapBulanan } from '../db/laporan.js';
 import { kirimObjek } from '../http/balasan.js';
-import { saringLaporan } from '../http/validasi.js';
+import { saringForecasting, saringLaporan } from '../http/validasi.js';
 import { rekapKeCsv } from '../laporan/csv.js';
 import { rekapKePdf } from '../laporan/pdf.js';
 
@@ -32,6 +33,28 @@ export function ruteLaporan(basis: Basis): Router {
         return;
       }
       kirimObjek(res, rekap);
+    } catch (kesalahan) {
+      next(kesalahan);
+    }
+  });
+
+  router.get('/forecasting', async (req, res, next) => {
+    try {
+      const { bulan_kedepan, id_kategori } = saringForecasting.parse(req.query);
+      const hasil = await hitungForecastingSetoran(basis, {
+        jumlahBulanKedepan: bulan_kedepan,
+        idKategori: id_kategori,
+      });
+      kirimObjek(res, hasil);
+    } catch (kesalahan) {
+      next(kesalahan);
+    }
+  });
+
+  router.get('/akurasi-ai', async (_req, res, next) => {
+    try {
+      const hasil = await hitungAkurasiAi(basis);
+      kirimObjek(res, hasil);
     } catch (kesalahan) {
       next(kesalahan);
     }

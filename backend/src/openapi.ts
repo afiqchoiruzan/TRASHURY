@@ -201,6 +201,19 @@ export const dokumenOpenApi = {
         responses: { 200: { description: 'Detail transaksi' }, 404: galatResponse },
       },
     },
+    '/transaksi/{id}/bukti-pdf': {
+      parameters: [
+        { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+      ],
+      get: {
+        summary: 'Unduh struk bukti setoran transaksi dalam format PDF',
+        security: bearer,
+        responses: {
+          200: { description: 'Berkas PDF bukti setoran', content: { 'application/pdf': {} } },
+          404: galatResponse,
+        },
+      },
+    },
     '/penarikan': {
       post: {
         summary: 'Proses penarikan saldo, ditolak bila melebihi saldo',
@@ -241,6 +254,37 @@ export const dokumenOpenApi = {
             },
           },
           400: galatResponse,
+        },
+      },
+    },
+    '/laporan/forecasting': {
+      get: {
+        summary: 'Proyeksi volume setoran, estimasi dana kas, dan target reduksi CO2e',
+        security: bearer,
+        parameters: [
+          {
+            name: 'bulan_kedepan',
+            in: 'query',
+            schema: { type: 'integer', minimum: 1, maximum: 12, default: 3 },
+          },
+          {
+            name: 'id_kategori',
+            in: 'query',
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        responses: {
+          200: { description: 'Hasil peramalan per kategori dan ringkasan total' },
+          400: galatResponse,
+        },
+      },
+    },
+    '/laporan/akurasi-ai': {
+      get: {
+        summary: 'Rekap rasio penerimaan klasifikasi AI vs koreksi manual di lapangan',
+        security: bearer,
+        responses: {
+          200: { description: 'Ringkasan persentase penerimaan AI total dan per kategori' },
         },
       },
     },
