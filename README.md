@@ -24,12 +24,12 @@ TRASHURY menjawabnya dengan tiga hal sekaligus dalam satu produk:
 
 ## Status
 
-Tahap perancangan, kode aplikasi belum dimulai. Rincian per bidang ada di
+Backend API (`@trashury/backend`), paket bersama (`@trashury/shared`), dan seluruh modul AI Hybrid Cloud-Edge (**SigLIP-SO400M** live di [Hugging Face Spaces](https://huggingface.co/spaces/afiqmc777/trashury-siglip-api) + **EfficientNet-B2** ONNX offline) telah selesai dan lulus **80 pengujian otomatis** (`npm test`). Rincian per bidang ada di
 [status pekerjaan](docs/dokumentasi-proyek.md#7-status-pekerjaan).
 
 | Sudah ada | Belum ada |
 |---|---|
-| Perancangan SDLC tahap 1-3, ERD, skema database lokal, dokumentasi, panduan demo, CI | Backend API, frontend PWA, integrasi model AI, deployment Azure |
+| Perancangan SDLC tahap 1-3, ERD, skema database lokal & Azure, Backend API (auth, nasabah, kategori, transaksi, penarikan, buku tabungan, laporan CSV/PDF), Model AI Hybrid Cloud-Edge (SigLIP live + Edge ONNX), logika CO2e & forecasting, 80 unit/integration test, CI | Frontend PWA (`#26–#30`), sinkronisasi offline-online klien (`#16`), integrasi UI (`#31–#34`), deployment VM Azure DTETI (`#18`) |
 
 ## Dokumentasi
 
