@@ -7,8 +7,11 @@ const masuk = await (await fetch(`${API}/auth/login`, {
 })).json();
 const kepala = { 'Content-Type': 'application/json', Authorization: `Bearer ${masuk.token}` };
 
-const kategori = await (await fetch(`${API}/kategori-sampah`, { headers: kepala })).json();
-const idKategori = kategori.data[0].id_kategori;
+const kategori = await (await fetch(`${API}/kategori-sampah`, {
+  method: 'POST', headers: kepala,
+  body: JSON.stringify({ nama_kategori: `Uji ${crypto.randomUUID()}`, harga_per_kg: 3000, faktor_co2e_per_kg: 1.5 }),
+})).json();
+const idKategori = kategori.id_kategori;
 
 const idNasabah = crypto.randomUUID();
 await fetch(`${API}/nasabah`, {
@@ -50,3 +53,4 @@ const benar = berhasil === 1 && saldoAkhir.total_saldo === 3000;
 console.log(benar
   ? 'LOLOS  tepat satu penarikan berhasil, saldo tidak negatif'
   : `GAGAL  ${berhasil} penarikan berhasil, saldo akhir ${saldoAkhir.total_saldo}`);
+process.exit(benar ? 0 : 1);

@@ -8,6 +8,7 @@ const app = buatAplikasi({
   basis,
   jwtSecret: konfigurasi.jwtSecret,
   jwtTtlJam: konfigurasi.jwtTtlJam,
+  asalDiizinkan: konfigurasi.asalDiizinkan,
 });
 
 const server = app.listen(konfigurasi.port, () => {

@@ -3,6 +3,7 @@ export interface Konfigurasi {
   jwtSecret: string;
   jwtTtlJam: number;
   port: number;
+  asalDiizinkan: string[];
 }
 
 export function bacaKonfigurasi(env: NodeJS.ProcessEnv = process.env): Konfigurasi {
@@ -19,5 +20,9 @@ export function bacaKonfigurasi(env: NodeJS.ProcessEnv = process.env): Konfigura
     jwtSecret,
     jwtTtlJam: Number(env.JWT_TTL_JAM ?? 12),
     port: Number(env.PORT ?? 3000),
+    asalDiizinkan: (env.ASAL_DIIZINKAN ?? '')
+      .split(',')
+      .map((asal) => asal.trim())
+      .filter(Boolean),
   };
 }

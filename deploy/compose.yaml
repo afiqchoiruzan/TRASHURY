@@ -1,0 +1,44 @@
+name: trashury
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trashury
+      POSTGRES_PASSWORD: ${SANDI_DB:?}
+      POSTGRES_DB: trashury
+    volumes:
+      - data-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U trashury"]
+      interval: 5s
+      retries: 12
+
+  api:
+    build: ..
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://trashury:${SANDI_DB:?}@db:5432/trashury
+      JWT_SECRET: ${JWT_SECRET:?}
+      ASAL_DIIZINKAN: ${ASAL_DIIZINKAN:-}
+      PORT: "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pintu:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:?} --to api:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - data-pintu:/data
+    depends_on:
+      - api
+
+volumes:
+  data-db:
+  data-pintu:

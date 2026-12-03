@@ -2,6 +2,7 @@ import express, { type Express } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import type { Basis } from './db/koneksi.js';
 import { penanganGalat, rutaTidakDitemukan } from './middleware/penanganGalat.js';
+import { izinkanAsal } from './middleware/asal.js';
 import { butuhToken } from './middleware/autentikasi.js';
 import { ruteAuth } from './rute/auth.js';
 import { ruteKategori } from './rute/kategori.js';
@@ -16,14 +17,30 @@ export interface OpsiAplikasi {
   basis: Basis;
   jwtSecret: string;
   jwtTtlJam: number;
+  asalDiizinkan?: string[];
 }
 
-export function buatAplikasi({ basis, jwtSecret, jwtTtlJam }: OpsiAplikasi): Express {
+export function buatAplikasi({
+  basis,
+  jwtSecret,
+  jwtTtlJam,
+  asalDiizinkan = [],
+}: OpsiAplikasi): Express {
   const app = express();
+  app.use(izinkanAsal(asalDiizinkan));
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
+  });
+
+  app.get('/health/siap', async (_req, res) => {
+    try {
+      await basis.kueri('SELECT 1');
+      res.status(200).json({ status: 'ok' });
+    } catch {
+      res.status(503).json({ status: 'basis_data_tidak_terjangkau' });
+    }
   });
 
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(dokumenOpenApi));

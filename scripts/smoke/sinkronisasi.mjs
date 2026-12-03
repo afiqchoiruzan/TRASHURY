@@ -9,7 +9,11 @@ const masuk = await (await fetch(`${API}/auth/login`, {
   body: JSON.stringify({ username: 'operator', password: process.env.SMOKE_PASSWORD ?? 'rahasia123' }),
 })).json();
 const kepala = { Authorization: `Bearer ${masuk.token}` };
-const kategori = await (await fetch(`${API}/kategori-sampah`, { headers: kepala })).json();
+const kategori = await (await fetch(`${API}/kategori-sampah`, {
+  method: 'POST',
+  headers: { ...kepala, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ nama_kategori: `Uji ${crypto.randomUUID()}`, harga_per_kg: 3000, faktor_co2e_per_kg: 1.5 }),
+})).json();
 const idOperator = masuk.operator.id_operator;
 
 let gagal = 0;
@@ -40,7 +44,7 @@ await sinkron.antrekan('setoran', {
   id_transaksi: crypto.randomUUID(),
   id_nasabah: idNasabah,
   tanggal,
-  detail: [{ id_kategori: kategori.data[0].id_kategori, berat_kg: 3 }],
+  detail: [{ id_kategori: kategori.id_kategori, berat_kg: 3 }],
 }, idOperator);
 for (const jumlah_tarik of [1000, 99_999_999]) {
   await sinkron.antrekan('penarikan', {
