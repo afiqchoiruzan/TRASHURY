@@ -4,23 +4,24 @@ title: Panduan Demo TRASHURY
 
 # Panduan Demo TRASHURY
 
-Status per 17 September 2026: aplikasi belum dapat dijalankan karena backend,
-frontend, dan integrasi model AI masih dalam pengerjaan. Dokumen ini adalah
-naskah demo yang disepakati di awal supaya setiap fitur dibangun dengan target
-peragaan yang jelas. Bagian "Demo Saat Ini" berisi yang benar-benar bisa
-diperagakan hari ini, sedangkan "Naskah Demo Akhir" adalah targetnya.
+Status terkini: Backend API (`@trashury/backend`), paket bersama (`@trashury/shared`), dan layanan **Hybrid Cloud-Edge AI** (`SigLIP-SO400M` live di [Hugging Face Spaces](https://huggingface.co/spaces/afiqmc777/trashury-siglip-api) + Edge `EfficientNet-B2` ONNX) sudah selesai dan teruji (80/80 test lulus). Bagian yang masih dalam penyelesaian adalah Frontend PWA (`#26–#30`), sinkronisasi offline-online klien (`#16`), serta deployment VM Azure DTETI (`#18`). Dokumen ini memuat skenario yang sudah bisa didemokan sekarang maupun naskah demo akhir lengkap.
 
-## Demo Saat Ini (tahap perancangan)
+## Demo Saat Ini (Backend API + Live Cloud AI + Skema DB)
 
 Durasi: ±5 menit. Semuanya sudah bisa dijalankan hari ini.
 
 1. Halaman publik proyek. Buka <https://afiqmir.github.io/TRASHURY/>,
    tunjukkan profil produk, analisis kompetitor, functional requirement, dan
    Gantt chart satu semester.
-2. Papan kerja. Buka GitHub Project kelompok, tunjukkan pembagian issue per
-   anggota dan kolom In Progress.
-3. CI berjalan. Buka tab Actions, tunjukkan workflow `CI TRASHURY` hijau pada
-   commit terakhir.
+2. Live Cloud AI (`SigLIP-SO400M`). Buka <https://huggingface.co/spaces/afiqmc777/trashury-siglip-api>,
+   unggah foto sampah asli (misal botol plastik PET atau kardus) dan masukkan berat;
+   tunjukkan **Top-3 Smart Suggestion**, estimasi Rupiah, reduksi emisi CO2e (IPCC/KLHK),
+   dan peringatan kontaminasi otomatis.
+3. Pengujian otomatis & Backend API. Jalankan `npm test` (80/80 lulus: 21 `@trashury/shared`
+   termasuk router Hybrid Cloud-Edge & forecasting + 59 `@trashury/backend` pada PGlite),
+   serta tunjukkan dokumentasi Swagger API di `http://localhost:3000/docs`.
+4. Papan kerja & CI berjalan. Buka GitHub Project kelompok serta tab Actions untuk
+   menunjukkan workflow `CI TRASHURY` hijau pada commit terakhir.
 4. ERD. Buka `docs/design/erd-trashury.drawio` di draw.io, telusuri enam
    entitas dan relasinya.
 5. Skema database hidup. Jalankan di terminal:
@@ -66,9 +67,11 @@ Durasi: ±10 menit. Perbarui daftar ini setiap kali satu fitur selesai.
       ditambah satu foto cadangan yang sudah diuji dikenali dengan benar.
 - [ ] Akun operator dan akun pengurus siap, kata sandinya dicatat.
 - [ ] Mode pesawat / pemutus Wi-Fi siap dipakai untuk peragaan offline.
+- [ ] **Warmup Cloud AI:** Buka <https://huggingface.co/spaces/afiqmc777/trashury-siglip-api>
+      3–5 menit sebelum presentasi agar Space `SigLIP-SO400M` sudah dalam kondisi aktif (*warm*).
 - [ ] Aplikasi sudah terpasang sebagai PWA dan dibuka satu kali sebelum demo
-      agar service worker selesai memuat aset.
-- [ ] Dashboard Azure sudah terbuka di tab terpisah.
+      agar service worker selesai memuat aset (termasuk `models/klasifikasi-sampah-v3.onnx`).
+- [ ] Dashboard / VM Azure DTETI sudah terbuka di tab terpisah.
 
 ### Alur peragaan
 
@@ -77,9 +80,9 @@ Durasi: ±10 menit. Perbarui daftar ini setiap kali satu fitur selesai.
 | 1 | Masuk sebagai operator | Autentikasi operator | |
 | 2 | Tambah satu nasabah baru | Kelola data nasabah | FR 1 |
 | 3 | Buka master kategori sampah | Harga per kg dan faktor CO2e per kategori | FR 2 |
-| 4 | Mulai transaksi setoran, foto sampah | Model AI mengusulkan kategori, operator mengoreksi bila perlu | FR 3, FR 4 |
+| 4 | Mulai transaksi setoran (online), foto sampah | **Cloud AI (`SigLIP-SO400M`)** mengusulkan Top-3 Smart Suggestion + peringatan kontaminasi, operator konfirmasi 1-klik atau koreksi | FR 3, FR 4 |
 | 5 | Masukkan berat, simpan transaksi | Total rupiah dan CO2e dihitung otomatis | FR 3 |
-| 6 | Putuskan koneksi internet, catat satu transaksi lagi | Transaksi tetap tersimpan, indikator "menunggu sinkronisasi" muncul | FR 3 |
+| 6 | Putuskan koneksi internet, foto sampah & catat transaksi lagi | **Edge AI (`EfficientNet-B2` ONNX)** otomatis mengambil alih (*fallback*) secara offline; transaksi tetap tersimpan dengan indikator "menunggu sinkronisasi" | FR 3, FR 4 |
 | 7 | Sambungkan kembali internet | Antrian terkirim sendiri, status berubah menjadi tersinkronisasi | |
 | 8 | Buka dashboard Azure | Transaksi offline tadi sudah muncul di server | |
 | 9 | Proses penarikan saldo nasabah | Saldo berkurang, tercatat di buku tabungan | FR 5 |
