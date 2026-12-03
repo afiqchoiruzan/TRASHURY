@@ -8,6 +8,7 @@ import { ruteKategori } from './rute/kategori.js';
 import { ruteLaporan } from './rute/laporan.js';
 import { ruteNasabah } from './rute/nasabah.js';
 import { rutePenarikan } from './rute/penarikan.js';
+import { ruteSinkronisasi } from './rute/sinkronisasi.js';
 import { ruteTransaksi } from './rute/transaksi.js';
 import { dokumenOpenApi } from './openapi.js';
 
@@ -34,6 +35,7 @@ export function buatAplikasi({ basis, jwtSecret, jwtTtlJam }: OpsiAplikasi): Exp
   api.use('/kategori-sampah', ruteKategori(basis));
   api.use('/transaksi', ruteTransaksi(basis));
   api.use('/penarikan', rutePenarikan(basis));
+  api.use('/sinkronisasi', ruteSinkronisasi(basis));
   api.use('/laporan', ruteLaporan(basis));
 
   app.use('/api/v1', api);

@@ -5,8 +5,8 @@ title: Kontrak API TRASHURY
 # Kontrak API TRASHURY
 
 Spesifikasi endpoint untuk issue #14 (master data nasabah dan kategori sampah),
-#15 (transaksi setoran, penarikan, dan saldo), dan #17 (rekap laporan
-bulanan). Dokumen ini mengikat kedua
+#15 (transaksi setoran, penarikan, dan saldo), #16 (sinkronisasi), dan #17
+(rekap laporan bulanan). Dokumen ini mengikat kedua
 sisi: backend wajib memenuhinya, frontend boleh merancang layar berbekal
 dokumen ini tanpa menunggu backend selesai.
 
@@ -202,7 +202,7 @@ detailnya.
 
 Klien tidak mengirim `subtotal_harga`, `subtotal_co2e`, `total_nominal`, dan
 `total_co2e`. Seluruhnya dihitung server memakai harga dan faktor yang berlaku
-saat itu:
+pada `tanggal` transaksi, diambil dari tabel `riwayat_harga`:
 
 ```
 subtotal_harga = bulat(berat_kg * harga_per_kg)
@@ -425,9 +425,7 @@ Yang perlu disepakati sebelum endpoint dianggap selesai:
 4. Galat memakai kode yang sudah didaftarkan di dokumen ini, supaya frontend
    dapat menampilkan pesan yang tepat tanpa mengurai kalimat.
 
-Endpoint sinkronisasi massal untuk #16 belum termasuk dalam dokumen ini dan
-akan disusun tersendiri. Sifat aman diulang pada endpoint di atas sudah
-disiapkan untuk keperluan tersebut.
+Endpoint sinkronisasi massal untuk #16 ada di bagian 12.
 
 ## 11. Pembuktian Perilaku Serentak
 
@@ -460,3 +458,75 @@ membalas `200` sebagaimana mestinya.
 Lapisan pertahanan terakhir tetap ada dan sudah diuji, yaitu batasan
 `CHECK (total_saldo >= 0)` pada basis data, yang menolak penyimpanan walau
 seluruh pemeriksaan di atasnya terlewat.
+
+## 12. Sinkronisasi Antrean Luring (#16)
+
+### POST /sinkronisasi
+
+```json
+{
+  "antrean": [
+    { "id": "c0a8...", "jenis": "nasabah", "data": { "id_nasabah": "c0a8...", "nama": "Sri Wahyuni" } },
+    { "id": "9b1d...", "jenis": "setoran", "data": { "id_transaksi": "9b1d...", "...": "sama dengan POST /transaksi" } },
+    { "id": "2ab4...", "jenis": "penarikan", "data": { "id_penarikan": "2ab4...", "...": "sama dengan POST /penarikan" } }
+  ]
+}
+```
+
+Antrean berisi 1 sampai 100 item, diproses berurutan. `id` harus sama dengan
+identifier di dalam `data`. Pada `nasabah`, `id_nasabah` wajib diisi. Mengubah
+dan menghapus data tidak lewat antrean.
+
+Bila bentuk antreannya sah, balasan selalu `200` dan setiap item punya hasil
+sendiri:
+
+```json
+{
+  "hasil": [
+    { "id": "9b1d...", "jenis": "setoran", "status": "diterima", "data": {} },
+    { "id": "2ab4...", "jenis": "penarikan", "status": "ditolak", "error": { "code": "SALDO_TIDAK_CUKUP", "message": "..." } }
+  ]
+}
+```
+
+| `status` | Arti | Tindakan klien |
+|---|---|---|
+| `diterima` | Baru tersimpan | Tandai `synced` |
+| `sudah_ada` | Sudah tersimpan dari kiriman sebelumnya | Tandai `synced` |
+| `ditolak` | Melanggar aturan, lihat `error` | Tandai `conflict`, tampilkan ke operator |
+| `gagal` | Server terganggu | Tetap `pending`, kirim ulang |
+| `ditunda` | Tidak diproses karena item sebelumnya `gagal` | Tetap `pending`, kirim ulang |
+
+Kode galat tambahan: `ID_TIDAK_COCOK` dan `DATA_BENTROK`.
+
+Harga memakai yang berlaku pada `tanggal` setoran. Perubahan harga sesudah
+setoran dicatat tidak memengaruhinya. Bila harga di perangkat luring sudah
+usang saat setoran dicatat, angka server tetap yang berlaku, jadi klien
+mengganti perkiraannya dengan `data` dari balasan.
+
+### Sisi klien
+
+Pakai kelas dari `@trashury/shared`, jangan menulis antrean sendiri:
+
+```ts
+import { AntreanIndexedDb, Sinkronisasi } from '@trashury/shared';
+
+const penyimpanan = await AntreanIndexedDb.buka();
+const sinkron = new Sinkronisasi({
+  penyimpanan,
+  alamatApi: 'https://alamat-api/api/v1',
+  sesi: () => sesiAktif, // { token, id_operator } atau null
+  saatBerubah: () => segarkanIndikator(),
+});
+const hentikan = sinkron.mulaiOtomatis();
+
+await sinkron.antrekan('setoran', dataSetoran, sesiAktif.id_operator);
+void sinkron.jalankan();
+
+const menunggu = await penyimpanan.menurutStatus('pending');
+const bermasalah = await penyimpanan.menurutStatus('conflict');
+await sinkron.cobaLagi(bermasalah[0].id);
+```
+
+Setoran dan penarikan hanya dikirim ketika pencatatnya sedang masuk, karena
+server mengambil `id_operator` dari token.

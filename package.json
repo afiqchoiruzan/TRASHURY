@@ -13,6 +13,6 @@
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "dev:api": "npm run dev --workspace backend",
-    "smoke": "bash scripts/smoke/alur.sh && node scripts/smoke/serentak.mjs && node scripts/smoke/balapan.mjs"
+    "smoke": "bash scripts/smoke/alur.sh && node scripts/smoke/serentak.mjs && node scripts/smoke/balapan.mjs && node scripts/smoke/sinkronisasi.mjs"
   }
 }

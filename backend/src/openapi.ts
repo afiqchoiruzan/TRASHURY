@@ -1,6 +1,7 @@
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import type { ZodTypeAny } from 'zod';
 import {
+  antreanSinkronisasi,
   buatKategori,
   buatNasabah,
   buatPenarikan,
@@ -224,6 +225,19 @@ export const dokumenOpenApi = {
           200: { description: 'Penarikan dengan identifier itu sudah tercatat' },
           404: galatResponse,
           422: galatResponse,
+        },
+      },
+    },
+    '/sinkronisasi': {
+      post: {
+        summary: 'Kirim antrean transaksi luring, setiap item dibalas sendiri-sendiri',
+        security: bearer,
+        requestBody: badan(antreanSinkronisasi),
+        responses: {
+          200: { description: 'Hasil per item sesuai urutan kiriman' },
+          400: galatResponse,
+          401: galatResponse,
+          413: galatResponse,
         },
       },
     },

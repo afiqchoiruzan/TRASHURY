@@ -28,6 +28,7 @@ Masukkan hash tersebut ke tabel `operator` dengan username `operator` berperan
 bash scripts/smoke/alur.sh
 node scripts/smoke/serentak.mjs
 node scripts/smoke/balapan.mjs
+node scripts/smoke/sinkronisasi.mjs
 ```
 
 Alamat dan kata sandi dapat diubah lewat `SMOKE_API` dan `SMOKE_PASSWORD`.
@@ -45,5 +46,9 @@ untuk satu, lalu menuntut tepat satu berhasil dan saldo tidak pernah negatif.
 setoran berbeda serentak, penarikan identik serentak, serta penarikan dan
 setoran nasabah berbeda yang berjalan bersamaan.
 
-Ketiganya membutuhkan PostgreSQL sungguhan. PGlite yang dipakai `npm test` hanya
+`sinkronisasi.mjs` menjalankan antrean luring (#16) dalam tiga keadaan: jaringan
+putus, server menyimpan tetapi balasannya hilang, lalu jaringan pulih. Saldo
+tidak boleh tercatat dua kali.
+
+Semuanya membutuhkan PostgreSQL sungguhan. PGlite yang dipakai `npm test` hanya
 melayani satu koneksi, sehingga tidak dapat membuktikan perilaku penguncian.
