@@ -32,7 +32,7 @@ anggota hanya tiga orang, sebagian anggota memegang lebih dari satu peran.
 | Nama | NIM | Akun GitHub | Peran | Cakupan |
 |---|---|---|---|---|
 | Wangsit Nursyahada | 24/545092/TK/60594 | `wngstnr-code` | Project Manager, Cloud Engineer | Rencana dan pemantauan proyek, basis data, API, sinkronisasi, deployment Azure, dokumentasi |
-| Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | `AfiqMir` | AI Engineer | Ketersediaan dan kelayakan data, model klasifikasi sampah, logika perhitungan CO2e |
+| Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | `afiqchoiruzan` | AI Engineer, Backend Engineer | Ketersediaan dan kelayakan data, model klasifikasi sampah & Cloud AI API, logika CO2e & forecasting, pengembangan Backend API & sinkronisasi |
 | Bintang Daneswara | 24/541599/TK/60084 | `bintangdanes` | UIUX Designer, Software Engineer | Desain antarmuka, pengembangan frontend PWA, pengujian usability |
 
 ## 2. Arsitektur Sistem

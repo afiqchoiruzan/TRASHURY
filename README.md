@@ -82,5 +82,5 @@ Informasi, Fakultas Teknik, Universitas Gadjah Mada.
 | Peran | Nama | NIM | Fokus |
 |---|---|---|---|
 | Ketua | Wangsit Nursyahada | 24/545092/TK/60594 | Basis data, API, sinkronisasi, deployment |
-| Anggota | Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | Model AI, logika CO2e |
+| Anggota | Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | Model AI, logika CO2e, Backend API & Cloud AI |
 | Anggota | Bintang Daneswara | 24/541599/TK/60084 | Desain UI, frontend, pengujian |
