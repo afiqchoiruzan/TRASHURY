@@ -10,10 +10,10 @@ import {
 } from '../db/nasabah.js';
 import { galat } from '../galat.js';
 import { kirimDaftar, kirimObjek } from '../http/balasan.js';
-import { buatNasabah, halaman, ubahNasabah, uuid } from '../http/validasi.js';
+import { buatNasabah, halaman, saringFormatPdf, saringWaktu, ubahNasabah, uuid } from '../http/validasi.js';
 import { butuhPeran } from '../middleware/autentikasi.js';
 import { bukuTabungan, ringkasanSaldo } from '../db/bukuTabungan.js';
-import { saringWaktu } from '../http/validasi.js';
+import { bukuTabunganKePdf } from '../laporan/pdfDokumen.js';
 
 export function ruteNasabah(basis: Basis): Router {
   const router = Router();
@@ -77,7 +77,25 @@ export function ruteNasabah(basis: Basis): Router {
       const id = uuid.parse(req.params.id);
       const { page, per_page } = halaman.parse(req.query);
       const { dari, sampai } = saringWaktu.parse(req.query);
-      if (!(await ambilNasabah(basis, id))) throw galat.nasabahTidakDitemukan();
+      const { format } = saringFormatPdf.parse(req.query);
+      const ringkasan = await ringkasanSaldo(basis, id);
+      if (!ringkasan) throw galat.nasabahTidakDitemukan();
+
+      if (format === 'pdf') {
+        const { baris } = await bukuTabungan(basis, {
+          idNasabah: id,
+          dari,
+          sampai,
+          halaman: 1,
+          perHalaman: 500,
+        });
+        res
+          .status(200)
+          .type('application/pdf')
+          .attachment(`buku-tabungan-${id}.pdf`)
+          .send(await bukuTabunganKePdf(ringkasan, baris));
+        return;
+      }
 
       const { baris, total } = await bukuTabungan(basis, {
         idNasabah: id,

@@ -95,3 +95,12 @@ export const saringLaporan = z.object({
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Bulan harus berbentuk YYYY-MM.'),
   format: z.enum(['json', 'csv', 'pdf']).default('json'),
 });
+
+export const saringFormatPdf = z.object({
+  format: z.enum(['json', 'pdf']).default('json'),
+});
+
+export const saringForecasting = z.object({
+  bulan_kedepan: z.coerce.number().int().min(1).max(12).default(3),
+  id_kategori: uuid.optional(),
+});
