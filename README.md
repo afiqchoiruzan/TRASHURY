@@ -24,12 +24,11 @@ TRASHURY menjawabnya dengan tiga hal sekaligus dalam satu produk:
 
 ## Status
 
-Backend API (`@trashury/backend`), paket bersama (`@trashury/shared`), dan seluruh modul AI Hybrid Cloud-Edge (**SigLIP-SO400M** live di [Hugging Face Spaces](https://huggingface.co/spaces/afiqmc777/trashury-siglip-api) + **EfficientNet-B2** ONNX offline) telah selesai dan lulus **80 pengujian otomatis** (`npm test`). Rincian per bidang ada di
-[status pekerjaan](docs/dokumentasi-proyek.md#7-status-pekerjaan).
+Seluruh komponen inti dan pengembangan lanjutan **TRASHURY** telah selesai dan live di VM Azure DTETI ([https://trashury-18.southeastasia.cloudapp.azure.com](https://trashury-18.southeastasia.cloudapp.azure.com), Swagger API `/docs`), serta lulus **110 pengujian otomatis** (`npm test`: `31` `@trashury/shared` + `79` `@trashury/backend`). Rincian per bidang ada di [status pekerjaan](docs/dokumentasi-proyek.md#7-status-pekerjaan).
 
 | Sudah ada | Belum ada |
 |---|---|
-| Perancangan SDLC tahap 1-3, ERD, skema database lokal & Azure, Backend API (auth, nasabah, kategori, transaksi, penarikan, buku tabungan, laporan CSV/PDF), Model AI Hybrid Cloud-Edge (SigLIP live + Edge ONNX), logika CO2e & forecasting, 80 unit/integration test, CI | Frontend PWA (`#26–#30`), sinkronisasi offline-online klien (`#16`), integrasi UI (`#31–#34`), deployment VM Azure DTETI (`#18`) |
+| Perancangan SDLC tahap 1-3, ERD 7 entitas, skema database lokal & Azure, Backend API (auth, nasabah, kategori, transaksi, penarikan, buku tabungan PDF, bukti setoran PDF, laporan DLH CSV/PDF, forecasting, akurasi AI), sinkronisasi offline-online IndexedDB (`#16`), Frontend Web Kasir & dashboard CO2e (`#26–#31`), Model AI Hybrid Cloud-Edge (`SigLIP-SO400M` live di [Hugging Face Spaces](https://huggingface.co/spaces/afiqmc777/trashury-siglip-api) + `EfficientNet-B2` ONNX offline), deployment VM Azure DTETI (`#18`), 110 tes otomatis, CI, & GitHub Pages | Pengujian lapangan langsung bersama pengurus bank sampah RW & video demo akhir |
 
 ## Dokumentasi
 

@@ -128,7 +128,7 @@ serta mengembalikan kategori utama, 3 kandidat teratas (`kandidat_teratas`), dan
 ## 6. Metodologi Perhitungan Reduksi Emisi $\text{CO}_2\text{e}$
 
 ### 6.1 Landasan Ilmiah
-Perhitungan pengurangan emisi gas rumah kaca (GRK) mengacu pada metodologi *Life Cycle Assessment* (LCA) dan faktor emisi daur ulang yang diadopsi dari **IPCC Guidelines for National Greenhouse Gas Inventories** serta data publikasi Kementerian Lingkungan Hidup dan Kehutanan (KLHK).
+Perhitungan pengurangan emisi gas rumah kaca (GRK) mengacu pada metodologi *Life Cycle Assessment* (LCA) dan faktor emisi daur ulang yang dirujuk dari ***2006 IPCC Guidelines for National Greenhouse Gas Inventories — Volume 5: Waste*** (beserta pemutakhiran *2019 Refinement*) serta ***Pedoman Penyelenggaraan Inventarisasi Gas Rumah Kaca Nasional — Buku II Volume 4: Sektor Limbah*** dari Kementerian Lingkungan Hidup dan Kehutanan (KLHK RI).
 
 Emisi yang terhindar dihitung dari selisih energi proses produksi material baru (*virgin material*) dibandingkan material daur ulang (*recycled material*), ditambah emisi gas metana yang dicegah dari penimbunan di TPA (*landfill methane avoidance*).
 
