@@ -366,8 +366,12 @@ export default function App() {
   async function terapkanPrediksi(sumber: HTMLCanvasElement | HTMLImageElement) {
     setSedangAnalisis(true);
     try {
-      const prediksi = await klasifikasiGambar(sumber);
-      setHasilAiTeks(`Usulan AI: ${prediksi.label} (${(prediksi.skor * 100).toFixed(1)}%)`);
+      const prediksi = await klasifikasiGambar(sumber, Number(beratKg) || 1);
+      const labelMode = prediksi.mode === 'cloud-siglip' ? 'Cloud SigLIP' : 'Offline Edge ONNX';
+      const catatanPeringatan = prediksi.peringatan.length > 0 ? ` · ⚠️ ${prediksi.peringatan[0]}` : '';
+      setHasilAiTeks(
+        `Usulan AI [${labelMode}]: ${prediksi.label} (${(prediksi.skor * 100).toFixed(1)}%)${catatanPeringatan}`,
+      );
       const kataKunci = petaLabel[prediksi.label.toLowerCase()] ?? prediksi.label.toLowerCase();
       const cocok = daftarKategori.find((k) => k.nama_kategori.toLowerCase().includes(kataKunci));
       if (cocok) { setIdKategori(cocok.id_kategori); setSumberKlasifikasi('ai'); }
@@ -425,45 +429,6 @@ export default function App() {
       setUser(sesiAktif());
       void jalankanSinkronAman();
     } catch (err) { setPesan(err instanceof Error ? err.message : 'Gagal masuk'); }
-  }
-
-  async function handlePilihFoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setGalatAi('');
-    setHasilAi(null);
-    setSedangAnalisisAi(true);
-    setPratinjauFoto((lama) => {
-      if (lama) URL.revokeObjectURL(lama);
-      return URL.createObjectURL(file);
-    });
-
-    try {
-      const hasil = await prediksiSampahHybrid(file, Number(beratKg) || 1);
-      setHasilAi(hasil);
-      const cocok = cocokkanKategoriSistem(
-        daftarKategori,
-        hasil.kategori.id_kategori,
-        hasil.kategori.nama_kategori,
-      );
-      if (cocok) {
-        setIdKategori(cocok.id_kategori);
-        setSumberKlasifikasi('ai');
-      }
-    } catch (err) {
-      setGalatAi(err instanceof Error ? err.message : 'Gagal menganalisis foto sampah.');
-    } finally {
-      setSedangAnalisisAi(false);
-    }
-  }
-
-  function handlePilihKandidatAi(idKategoriAi: string, namaKategoriAi: string) {
-    const cocok = cocokkanKategoriSistem(daftarKategori, idKategoriAi, namaKategoriAi);
-    if (cocok) {
-      setIdKategori(cocok.id_kategori);
-      setSumberKlasifikasi('ai');
-    }
   }
 
   async function handleSetoran(e: React.FormEvent) {

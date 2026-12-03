@@ -1,59 +1,61 @@
-import * as ort from 'onnxruntime-web';
+import { prediksiSampahHybrid } from './aiKlasifikasi';
+import type { KandidatPrediksiAi, ModeInferensiAi } from '@trashury/shared';
 
-let sesiOnnx: ort.InferenceSession | null = null;
-let daftarLabel: string[] = [];
-
-async function muatModel() {
-  if (!sesiOnnx) {
-    sesiOnnx = await ort.InferenceSession.create('/models/klasifikasi-sampah-v3.onnx', {
-      executionProviders: ['wasm'],
-      extra: { session: { inter_op_num_threads: 1, intra_op_num_threads: 1 } },
-    } as ort.InferenceSession.SessionOptions);
-    const res = await fetch('/models/labels.txt');
-    if (!res.ok) {
-      throw new Error(`Gagal memuat labels.txt (HTTP ${res.status})`);
-    }
-    const teks = await res.text();
-    daftarLabel = teks.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-  }
-  return { sesiOnnx, daftarLabel };
+export interface HasilKlasifikasiGambar {
+  label: string;
+  skor: number;
+  mode: ModeInferensiAi;
+  latencyMs: number;
+  peringatan: string[];
+  kandidatTeratas: KandidatPrediksiAi[];
 }
 
-export async function klasifikasiGambar(sumber: HTMLImageElement | HTMLCanvasElement) {
-  const { sesiOnnx, daftarLabel } = await muatModel();
-  const ukuran = 260;
+function sumberKeBlob(sumber: HTMLImageElement | HTMLCanvasElement): Promise<Blob> {
+  if (sumber instanceof HTMLCanvasElement) {
+    return new Promise((resolve, reject) => {
+      sumber.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('Gagal mengonversi kanvas ke gambar'))),
+        'image/jpeg',
+        0.9,
+      );
+    });
+  }
+
+  const w = sumber.naturalWidth || sumber.width || 384;
+  const h = sumber.naturalHeight || sumber.height || 384;
   const kanvas = document.createElement('canvas');
-  kanvas.width = ukuran;
-  kanvas.height = ukuran;
-  const ctx = kanvas.getContext('2d')!;
-  ctx.drawImage(sumber, 0, 0, ukuran, ukuran);
+  kanvas.width = w;
+  kanvas.height = h;
+  const ctx = kanvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D tidak tersedia');
+  ctx.drawImage(sumber, 0, 0, w, h);
 
-  const { data } = ctx.getImageData(0, 0, ukuran, ukuran);
-  const tensorData = new Float32Array(3 * ukuran * ukuran);
-  for (let i = 0; i < ukuran * ukuran; i++) {
-    tensorData[i] = data[i * 4] / 255;
-    tensorData[ukuran * ukuran + i] = data[i * 4 + 1] / 255;
-    tensorData[2 * ukuran * ukuran + i] = data[i * 4 + 2] / 255;
-  }
+  return new Promise((resolve, reject) => {
+    kanvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Gagal mengonversi gambar ke blob'))),
+      'image/jpeg',
+      0.9,
+    );
+  });
+}
 
-  const inputName = sesiOnnx.inputNames[0];
-  const tensor = new ort.Tensor('float32', tensorData, [1, 3, ukuran, ukuran]);
-  const hasil = await sesiOnnx.run({ [inputName]: tensor });
-  const output = hasil[sesiOnnx.outputNames[0]].data as Float32Array;
-
-  // Softmax agar skor menjadi probabilitas (0–1)
-  const maxLogit = Math.max(...Array.from(output));
-  const exps = Array.from(output).map((v) => Math.exp(v - maxLogit));
-  const sumExps = exps.reduce((a, b) => a + b, 0);
-  const probs = exps.map((v) => v / sumExps);
-
-  let indeksTerbaik = 0;
-  for (let i = 1; i < probs.length; i++) {
-    if (probs[i] > probs[indeksTerbaik]) indeksTerbaik = i;
-  }
-
+/**
+ * Mengklasifikasikan gambar sampah menggunakan arsitektur Hybrid Cloud-Edge:
+ * Online -> Cloud SigLIP-SO400M (Hugging Face Spaces, timeout 5 detik)
+ * Offline / timeout -> fallback otomatis ke Edge EfficientNet-B2 ONNX lokal.
+ */
+export async function klasifikasiGambar(
+  sumber: HTMLImageElement | HTMLCanvasElement,
+  beratKg = 1.0,
+): Promise<HasilKlasifikasiGambar> {
+  const blob = await sumberKeBlob(sumber);
+  const hasil = await prediksiSampahHybrid(blob, beratKg);
   return {
-    label: daftarLabel[indeksTerbaik] ?? 'Tidak diketahui',
-    skor: probs[indeksTerbaik] ?? 0,
+    label: hasil.label_model,
+    skor: hasil.confidence,
+    mode: hasil.mode,
+    latencyMs: hasil.latency_ms,
+    peringatan: hasil.peringatan_kontaminasi,
+    kandidatTeratas: hasil.kandidat_teratas,
   };
 }
