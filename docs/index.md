@@ -43,11 +43,11 @@ Bagaimana merancang sistem pencatatan bank sampah digital yang (1) tetap dapat d
 
 TRASHURY mengintegrasikan tiga teknologi pada titik implementasi yang saling melengkapi:
 
-- **Jaringan Komputer.** Transaksi setoran tetap dapat dicatat saat koneksi internet terbatas melalui penyimpanan lokal pada perangkat operator, yang kemudian tersinkronisasi otomatis ke server saat koneksi tersedia (*queue-and-replay*).
-- **Kecerdasan Buatan.** Model *computer vision* berbasis *transfer learning* membantu petugas mengklasifikasikan jenis sampah dari foto, sekaligus menghitung estimasi dampak lingkungan (CO2e) dari data setoran menggunakan acuan faktor emisi standar (IPCC Guidelines).
-- **Komputasi Awan.** Basis data, API backend, dan dasbor dihosting di Azure sebagai sumber data tunggal dari seluruh transaksi, sekaligus menjadi media *showcase* produk.
+- **Jaringan Komputer.** Transaksi setoran, penarikan, dan pendaftaran nasabah tetap dapat dicatat saat koneksi internet terbatas melalui penyimpanan lokal (`IndexedDB`) pada perangkat operator, yang kemudian tersinkronisasi otomatis ke server saat koneksi tersedia (*queue-and-replay* idempoten dengan UUID v4).
+- **Kecerdasan Buatan.** Arsitektur **Hybrid Cloud-Edge AI**: saat online memanggil model `SigLIP-SO400M` (`96,03%` akurasi uji) di Hugging Face Spaces, dan saat offline/timeout otomatis *fallback* ke model `EfficientNet-B2` ONNX (`88,89%` TTA) langsung di browser. Dilengkapi **Top-3 Smart Suggestion**, peringatan kontaminasi, kalkulasi otomatis reduksi emisi CO2e (IPCC Guidelines & KLHK), serta **peramalan (*forecasting*)** volume setoran 1–3 bulan ke depan.
+- **Komputasi Awan.** Basis data PostgreSQL, Backend API, dan aplikasi web dihosting di VM IaaS Azure DTETI (`Standard_B2ls_v2`, Ubuntu Server LTS) dengan reverse proxy HTTPS (Caddy) sebagai sumber data tunggal dari seluruh transaksi.
 
-Pengembangan diprioritaskan pada fitur inti (MVP): pencatatan transaksi *offline-capable*, klasifikasi AI, dan dasbor CO2e. Fitur seperti prediksi tren volume setoran, laporan otomatis ke DLH, dan dasbor multi-lokasi menjadi pengembangan lanjutan jika waktu memungkinkan.
+Seluruh fitur inti (MVP) maupun pengembangan lanjutan (*forecasting* volume setoran, ekspor PDF/CSV untuk DLH, cetak PDF buku tabungan & bukti setoran, serta dasbor akurasi AI) telah selesai diimplementasikan dan terverifikasi melalui pengujian otomatis.
 
 ## Analisis Kompetitor
 
@@ -129,8 +129,9 @@ Struktur entitas utama TRASHURY terdiri atas:
 | **Operator** | `id_operator (PK)`, `nama`, `username`, `password` |
 | **Transaksi** | `id_transaksi (PK)`, `id_nasabah (FK)`, `id_operator (FK)`, `tanggal`, `jenis_transaksi`, `total_nominal`, `total_co2e` |
 | **Detail Transaksi** | `id_detail (PK)`, `id_transaksi (FK)`, `berat_kg`, `url_foto_sampah`, `subtotal_harga`, `subtotal_co2e` |
-| **Kategori Sampah** | `id_kategori (PK)`, `nama_kategori`, `harga_per_kg`, `faktor_co2e_per_kg` |
-| **Penarikan Saldo** | `id_penarikan (PK)`, `id_nasabah (FK)`, `tanggal`, `jumlah_tarik`, `saldo_sisa` |
+| **Kategori Sampah** | `id_kategori (PK)`, `nama_kategori`, `harga_per_kg`, `faktor_co2e_per_kg`, `aktif` |
+| **Riwayat Harga** | `id_riwayat (PK)`, `id_kategori (FK)`, `harga_per_kg`, `berlaku_mulai` |
+| **Penarikan Saldo** | `id_penarikan (PK)`, `id_nasabah (FK)`, `id_operator (FK)`, `tanggal`, `jumlah_tarik` |
 | **Riwayat Harga** (hanya di server) | `id_riwayat (PK)`, `id_kategori (FK)`, `harga_per_kg`, `faktor_co2e_per_kg`, `berlaku_sejak` |
 
 Relasi antartabel:
@@ -173,7 +174,11 @@ Keterangan: `X` menunjukkan pertemuan ketika kegiatan dikerjakan.
 
 ## Dokumen Pendukung
 
+- [Metodologi AI & Evaluasi Model](metodologi-ai.md): dataset, arsitektur Hybrid Cloud-Edge (`SigLIP-SO400M` + `EfficientNet-B2`), evaluasi, dan faktor CO2e.
+- [Demo Live Cloud AI (Hugging Face Spaces)](https://huggingface.co/spaces/afiqmc777/trashury-siglip-api): uji coba langsung klasifikasi 12 kelas sampah dengan `SigLIP-SO400M`.
+- [Panduan Integrasi AI Frontend](panduan-integrasi-ai-frontend.md): panduan teknis integrasi Hybrid AI & forecasting ke PWA.
 - [Dokumentasi Proyek](dokumentasi-proyek.md): arsitektur sistem, struktur repositori, keputusan desain, alur kerja tim, dan status pekerjaan.
+- [Panduan Deployment Azure](panduan-deployment.md): langkah deployment Docker Compose & Caddy HTTPS di VM Azure DTETI.
 - [Panduan Demo](panduan-demo.md): naskah peragaan produk beserta persiapan dan rencana cadangan.
 - [ERD TRASHURY (.drawio)](design/erd-trashury.drawio): diagram relasi antarentitas.
 - [Skema Database Lokal (.sql)](design/schema-lokal.sql): DDL SQLite untuk basis data di mesin operator.
