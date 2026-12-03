@@ -2,9 +2,10 @@
   "name": "trashury",
   "private": true,
   "workspaces": [
-    "shared",
-    "backend"
-  ],
+  "backend",
+  "shared",
+  "frontend"
+],
   "engines": {
     "node": ">=22"
   },

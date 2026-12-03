@@ -77,9 +77,11 @@ jobs:
 
       - name: Install dependency
         if: steps.detect.outputs.exists == 'true'
-        working-directory: ${{ env.FRONTEND_DIR }}
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+        run: npm ci
+
+      - name: Build shared
+        if: steps.detect.outputs.exists == 'true'
+        run: npm run build --workspace shared
 
       - name: Lint
         if: steps.detect.outputs.exists == 'true'
