@@ -108,3 +108,8 @@ export async function simpanNasabahBaru(nama: string) {
   void sinkron.jalankan();
   return id;
 }
+
+export async function hapusNasabah(idNasabah: string): Promise<void> {
+  if (!sesi) throw new Error('Belum masuk');
+  await api.hapusNasabah(idNasabah);
+}
