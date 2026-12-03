@@ -131,6 +131,7 @@ Struktur entitas utama TRASHURY terdiri atas:
 | **Detail Transaksi** | `id_detail (PK)`, `id_transaksi (FK)`, `berat_kg`, `url_foto_sampah`, `subtotal_harga`, `subtotal_co2e` |
 | **Kategori Sampah** | `id_kategori (PK)`, `nama_kategori`, `harga_per_kg`, `faktor_co2e_per_kg` |
 | **Penarikan Saldo** | `id_penarikan (PK)`, `id_nasabah (FK)`, `tanggal`, `jumlah_tarik`, `saldo_sisa` |
+| **Riwayat Harga** (hanya di server) | `id_riwayat (PK)`, `id_kategori (FK)`, `harga_per_kg`, `faktor_co2e_per_kg`, `berlaku_sejak` |
 
 Relasi antartabel:
 
@@ -138,6 +139,7 @@ Relasi antartabel:
 - Satu **Operator** dapat mencatat banyak **Transaksi**.
 - Satu **Transaksi** memiliki banyak **Detail Transaksi**.
 - Satu **Kategori Sampah** dapat digunakan pada banyak **Detail Transaksi**.
+- Satu **Kategori Sampah** memiliki banyak **Riwayat Harga**.
 
 Diagram ERD versi lengkap tersedia sebagai berkas yang dapat disunting di [`docs/design/erd-trashury.drawio`](design/erd-trashury.drawio) (buka melalui [app.diagrams.net](https://app.diagrams.net)), sedangkan skema tabelnya dituangkan dalam DDL SQLite di [`docs/design/schema-lokal.sql`](design/schema-lokal.sql).
 
