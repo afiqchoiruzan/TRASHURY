@@ -31,8 +31,8 @@ anggota hanya tiga orang, sebagian anggota memegang lebih dari satu peran.
 
 | Nama | NIM | Akun GitHub | Peran | Cakupan |
 |---|---|---|---|---|
-| Wangsit Nursyahada | 24/545092/TK/60594 | `wngstnr-code` | Project Manager, Cloud Engineer | Rencana dan pemantauan proyek, basis data, API, sinkronisasi, deployment Azure, dokumentasi |
-| Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | `afiqchoiruzan` | AI Engineer, Backend Engineer | Ketersediaan dan kelayakan data, model klasifikasi sampah & Cloud AI API, logika CO2e & forecasting, pengembangan Backend API & sinkronisasi |
+| Wangsit Nursyahada | 24/545092/TK/60594 | `wngstnr-code` | Cloud Engineer | Basis data, API, sinkronisasi, deployment Azure, dokumentasi |
+| Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | `afiqchoiruzan` | Project Manager, AI Engineer, Backend Engineer | Rencana dan pemantauan proyek, ketersediaan dan kelayakan data, model klasifikasi sampah & Cloud AI API, logika CO2e & forecasting, pengembangan Backend API & sinkronisasi |
 | Bintang Daneswara | 24/541599/TK/60084 | `bintangdanes` | UIUX Designer, Software Engineer | Desain antarmuka, pengembangan frontend PWA, pengujian usability |
 
 ## 2. Arsitektur Sistem
@@ -313,7 +313,7 @@ dari seluruh 50 pengujian `npm test` dan hanya muncul di `npm run smoke`.
 | API transaksi, penarikan, dan saldo | Selesai | #15 |
 | Sinkronisasi offline ke online | Selesai di API & paket shared, dipasang ke PWA lewat #31 | #16 |
 | Rekap & export laporan bulanan | Selesai | #17 |
-| Deployment Azure | Belum mulai | #18 |
+| Deployment Azure | Berkas siap, menunggu akses Azure | #18 |
 | Frontend PWA | Belum mulai | #26 sampai #30 |
 | Integrasi & pengujian end-to-end | Belum mulai | #31 sampai #34 |
 

@@ -41,6 +41,7 @@ Backend API (`@trashury/backend`), paket bersama (`@trashury/shared`), dan selur
 | [ERD](docs/design/erd-trashury.drawio) | Diagram relasi antarentitas (buka di [app.diagrams.net](https://app.diagrams.net)) |
 | [Skema database lokal](docs/design/schema-lokal.sql) | DDL SQLite untuk basis data di mesin operator |
 | [Skema database server](docs/design/schema-azure.sql) | DDL PostgreSQL untuk basis data terpusat di Azure |
+| [Panduan deployment](docs/panduan-deployment.md) | Memasang API dan PostgreSQL di VM Azure, mengisi data awal dan data demo |
 | [Kontrak API](docs/design/kontrak-api.md) | Spesifikasi endpoint, aturan validasi, dan bentuk galat |
 | [Metodologi AI](docs/metodologi-ai.md) | Sumber dataset, arsitektur Hybrid Cloud-Edge (SigLIP-SO400M + EfficientNet-B2), evaluasi model, dan faktor CO2e |
 | [Panduan integrasi AI frontend](docs/panduan-integrasi-ai-frontend.md) | Kode siap pakai integrasi Hybrid Cloud-Edge AI dan forecasting di Frontend PWA |
@@ -81,6 +82,6 @@ Informasi, Fakultas Teknik, Universitas Gadjah Mada.
 
 | Peran | Nama | NIM | Fokus |
 |---|---|---|---|
-| Ketua | Wangsit Nursyahada | 24/545092/TK/60594 | Basis data, API, sinkronisasi, deployment |
-| Anggota | Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | Model AI, logika CO2e, Backend API & Cloud AI |
+| Ketua | Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | Model AI, logika CO2e, Backend API & Cloud AI |
+| Anggota | Wangsit Nursyahada | 24/545092/TK/60594 | Basis data, API, sinkronisasi, deployment |
 | Anggota | Bintang Daneswara | 24/541599/TK/60084 | Desain UI, frontend, pengujian |
