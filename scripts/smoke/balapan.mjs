@@ -4,8 +4,11 @@ const masuk = await (await fetch(`${API}/auth/login`, {
   body: JSON.stringify({ username: 'operator', password: process.env.SMOKE_PASSWORD ?? 'rahasia123' }),
 })).json();
 const kepala = { 'Content-Type': 'application/json', Authorization: `Bearer ${masuk.token}` };
-const kategori = await (await fetch(`${API}/kategori-sampah`, { headers: kepala })).json();
-const idKategori = kategori.data[0].id_kategori;
+const kategori = await (await fetch(`${API}/kategori-sampah`, {
+  method: 'POST', headers: kepala,
+  body: JSON.stringify({ nama_kategori: `Uji ${crypto.randomUUID()}`, harga_per_kg: 3000, faktor_co2e_per_kg: 1.5 }),
+})).json();
+const idKategori = kategori.id_kategori;
 const kini = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 const buatNasabah = async () => {
@@ -17,8 +20,11 @@ const buatNasabah = async () => {
 const saldo = async (id) =>
   (await (await fetch(`${API}/nasabah/${id}/saldo`, { headers: kepala })).json()).total_saldo;
 
-const uji = (nama, benar, keterangan) =>
+let gagal = 0;
+const uji = (nama, benar, keterangan) => {
+  if (!benar) gagal += 1;
   console.log(`${benar ? 'LOLOS ' : 'GAGAL '} ${nama.padEnd(52)} ${keterangan}`);
+};
 
 {
   const idNasabah = await buatNasabah();
@@ -83,3 +89,5 @@ const uji = (nama, benar, keterangan) =>
   uji('penarikan dan setoran nasabah lain tidak saling kunci', !status.includes(500),
       `status ${status.join(',')}`);
 }
+
+process.exit(gagal === 0 ? 0 : 1);

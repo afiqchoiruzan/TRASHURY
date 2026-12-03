@@ -79,6 +79,23 @@ export const buatPenarikan = z.object({
     .positive('Jumlah tarik harus lebih dari nol.'),
 });
 
+export const BATAS_ANTREAN = 100;
+
+export const antreanSinkronisasi = z.object({
+  antrean: z
+    .array(
+      z.object({
+        id: uuid,
+        jenis: z.enum(['nasabah', 'setoran', 'penarikan']),
+        data: z.record(z.unknown()),
+      }),
+    )
+    .min(1, 'Antrean tidak boleh kosong.')
+    .max(BATAS_ANTREAN, `Antrean paling banyak ${BATAS_ANTREAN} item sekali kirim.`),
+});
+
+export const nasabahAntrean = buatNasabah.extend({ id_nasabah: uuid });
+
 export const saringWaktu = z.object({
   dari: waktuIso.optional(),
   sampai: waktuIso.optional(),

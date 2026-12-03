@@ -11,7 +11,9 @@ export interface Basis {
 }
 
 export function basisPostgres(databaseUrl: string): Basis {
-  const kolam = new pg.Pool({ connectionString: databaseUrl });
+  const kolam = new pg.Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 10_000 });
+  // Tanpa penangan ini, koneksi menganggur yang putus mematikan seluruh proses.
+  kolam.on('error', (kesalahan) => console.error('[kolam-basis-data]', kesalahan.message));
 
   const bungkus = (pelaksana: pg.Pool | pg.PoolClient): Basis => ({
     async kueri(teks, params) {

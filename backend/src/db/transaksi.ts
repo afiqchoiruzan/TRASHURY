@@ -120,11 +120,19 @@ export async function simpanTransaksi(
       harga_per_kg: number;
       faktor_co2e_per_kg: number;
     }>(
-      `SELECT id_kategori, harga_per_kg::int AS harga_per_kg,
-              faktor_co2e_per_kg::float8 AS faktor_co2e_per_kg
-         FROM kategori_sampah
-        WHERE id_kategori = ANY($1::uuid[]) AND aktif`,
-      [data.detail.map((d) => d.id_kategori)],
+      // Setoran yang lebih tua dari seluruh riwayat memakai harga paling awal.
+      `SELECT DISTINCT ON (k.id_kategori) k.id_kategori,
+              r.harga_per_kg::int AS harga_per_kg,
+              r.faktor_co2e_per_kg::float8 AS faktor_co2e_per_kg
+         FROM kategori_sampah k
+         JOIN riwayat_harga r ON r.id_kategori = k.id_kategori
+        WHERE k.id_kategori = ANY($1::uuid[]) AND k.aktif
+        ORDER BY k.id_kategori,
+                 (r.berlaku_sejak <= $2::timestamptz) DESC,
+                 CASE WHEN r.berlaku_sejak <= $2::timestamptz THEN r.berlaku_sejak END DESC,
+                 r.berlaku_sejak ASC,
+                 r.id_riwayat DESC`,
+      [data.detail.map((d) => d.id_kategori), data.tanggal],
     );
     const peta = new Map(kategori.rows.map((k) => [k.id_kategori, k]));
 

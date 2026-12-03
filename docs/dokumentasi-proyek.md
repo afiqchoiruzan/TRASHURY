@@ -31,8 +31,8 @@ anggota hanya tiga orang, sebagian anggota memegang lebih dari satu peran.
 
 | Nama | NIM | Akun GitHub | Peran | Cakupan |
 |---|---|---|---|---|
-| Wangsit Nursyahada | 24/545092/TK/60594 | `wngstnr-code` | Project Manager, Cloud Engineer | Rencana dan pemantauan proyek, basis data, API, sinkronisasi, deployment Azure, dokumentasi |
-| Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | `afiqchoiruzan` | AI Engineer, Backend Engineer | Ketersediaan dan kelayakan data, model klasifikasi sampah & Cloud AI API, logika CO2e & forecasting, pengembangan Backend API & sinkronisasi |
+| Wangsit Nursyahada | 24/545092/TK/60594 | `wngstnr-code` | Cloud Engineer | Basis data, API, sinkronisasi, deployment Azure, dokumentasi |
+| Muhammad Afiq Mirza Choiruzan | 24/537942/TK/59646 | `afiqchoiruzan` | Project Manager, AI Engineer, Backend Engineer | Rencana dan pemantauan proyek, ketersediaan dan kelayakan data, model klasifikasi sampah & Cloud AI API, logika CO2e & forecasting, pengembangan Backend API & sinkronisasi |
 | Bintang Daneswara | 24/541599/TK/60084 | `bintangdanes` | UIUX Designer, Software Engineer | Desain antarmuka, pengembangan frontend PWA, pengujian usability |
 
 ## 2. Arsitektur Sistem
@@ -145,9 +145,13 @@ dengan saldo di server sesudah sinkronisasi, dan itu baru ketahuan saat demo.
 | `docs/design/schema-azure.sql` | DDL PostgreSQL untuk Azure Database for PostgreSQL, sumber data tunggal seluruh unit. |
 | `docs/design/kontrak-api.md` | Spesifikasi endpoint API untuk #14 dan #15, berlaku untuk framework apa pun. |
 
-Enam entitas: `nasabah`, `operator`, `kategori_sampah`, `transaksi`,
+Enam entitas bersama: `nasabah`, `operator`, `kategori_sampah`, `transaksi`,
 `detail_transaksi`, `penarikan_saldo`. Dua view disiapkan untuk kebutuhan
 laporan: `v_buku_tabungan` (FR 6) dan `v_rekap_bulanan` (FR 8).
+
+Server punya satu tabel tambahan, `riwayat_harga`, yang diisi trigger setiap
+harga atau faktor CO2e kategori berubah. Setoran luring dihitung dengan harga
+pada tanggal pencatatannya.
 
 Membuat database kosong untuk percobaan:
 
@@ -191,10 +195,15 @@ VALUES ($1, $2, $3, $4, $5, $6)
 ON CONFLICT (id_transaksi) DO NOTHING;
 ```
 
-Konsekuensinya, endpoint sinkronisasi di #15 wajib memakai pola `ON CONFLICT
-DO NOTHING` ini, bukan `INSERT` polos. Satu transaksi beserta seluruh
+Pada transaksi dan penarikan, API mengunci baris nasabah lalu memeriksa
+identifier sebelum menyimpan, sehingga hasilnya sama amannya. Satu transaksi beserta seluruh
 detailnya juga harus dikirim dalam satu transaksi database, supaya tidak
 pernah ada transaksi yang tersimpan tanpa detailnya.
+
+Antrean klien disimpan di IndexedDB lewat `AntreanIndexedDb`, karena PWA
+berjalan di peramban. Penyimpanan lain, misalnya SQLite, bisa dipakai dengan
+mengikuti antarmuka `PenyimpananAntrean` di `shared/src/sinkronisasi.ts`.
+Aturan lengkapnya ada di [kontrak API](design/kontrak-api.md) bagian 12.
 
 ### Revisi terhadap ERD di halaman utama
 
@@ -302,9 +311,9 @@ dari seluruh 50 pengujian `npm test` dan hanya muncul di `npm run smoke`.
 | Desain UI hi-fi | Berjalan | #10 |
 | API master data nasabah dan kategori | Selesai | #14 |
 | API transaksi, penarikan, dan saldo | Selesai | #15 |
-| Sinkronisasi offline ke online | Belum mulai | #16 |
+| Sinkronisasi offline ke online | Selesai di API & paket shared, dipasang ke PWA lewat #31 | #16 |
 | Rekap & export laporan bulanan | Selesai | #17 |
-| Deployment Azure | Belum mulai | #18 |
+| Deployment Azure | Berkas siap, menunggu akses Azure | #18 |
 | Frontend PWA | Belum mulai | #26 sampai #30 |
 | Integrasi & pengujian end-to-end | Belum mulai | #31 sampai #34 |
 

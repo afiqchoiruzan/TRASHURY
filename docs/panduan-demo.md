@@ -107,7 +107,7 @@ mewakili komponen Kecerdasan Buatan, langkah 8 mewakili Komputasi Awan.
 
 | Bagian | Penanggung jawab |
 |---|---|
-| Pembuka, latar belakang, penutup | Wangsit (ketua) |
+| Pembuka, latar belakang, penutup | Afiq (ketua) |
 | Peragaan alur kasir dan buku tabungan | Bintang (frontend) |
 | Penjelasan model AI dan perhitungan CO2e | Afiq (AI) |
 | Peragaan offline ke online dan dashboard Azure | Wangsit (backend) |

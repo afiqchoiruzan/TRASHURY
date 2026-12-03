@@ -16,6 +16,23 @@ function galatBadan(kesalahan: unknown): kesalahan is GalatBadan {
   );
 }
 
+export function isiGalat(kesalahan: GalatAplikasi | ZodError) {
+  if (kesalahan instanceof GalatAplikasi) {
+    return {
+      code: kesalahan.kode,
+      message: kesalahan.message,
+      ...(kesalahan.field ? { field: kesalahan.field } : {}),
+      ...(kesalahan.tambahan ?? {}),
+    };
+  }
+  const pertama = kesalahan.issues[0];
+  return {
+    code: 'PERMINTAAN_TIDAK_SAH',
+    message: pertama?.message ?? 'Bentuk permintaan tidak sah.',
+    ...(pertama?.path.length ? { field: pertama.path.join('.') } : {}),
+  };
+}
+
 export function penanganGalat(
   kesalahan: unknown,
   _req: Request,
@@ -23,14 +40,7 @@ export function penanganGalat(
   _next: NextFunction,
 ): void {
   if (kesalahan instanceof GalatAplikasi) {
-    res.status(kesalahan.status).json({
-      error: {
-        code: kesalahan.kode,
-        message: kesalahan.message,
-        ...(kesalahan.field ? { field: kesalahan.field } : {}),
-        ...(kesalahan.tambahan ?? {}),
-      },
-    });
+    res.status(kesalahan.status).json({ error: isiGalat(kesalahan) });
     return;
   }
 
@@ -51,14 +61,7 @@ export function penanganGalat(
   }
 
   if (kesalahan instanceof ZodError) {
-    const pertama = kesalahan.issues[0];
-    res.status(400).json({
-      error: {
-        code: 'PERMINTAAN_TIDAK_SAH',
-        message: pertama?.message ?? 'Bentuk permintaan tidak sah.',
-        ...(pertama?.path.length ? { field: pertama.path.join('.') } : {}),
-      },
-    });
+    res.status(400).json({ error: isiGalat(kesalahan) });
     return;
   }
 

@@ -15,7 +15,9 @@ export type KodeGalat =
   | 'TANGGAL_TIDAK_SAH'
   | 'JUMLAH_TIDAK_SAH'
   | 'SALDO_TIDAK_CUKUP'
-  | 'TRANSAKSI_TIDAK_DITEMUKAN';
+  | 'TRANSAKSI_TIDAK_DITEMUKAN'
+  | 'ID_TIDAK_COCOK'
+  | 'DATA_BENTROK';
 
 export class GalatAplikasi extends Error {
   readonly status: number;
@@ -70,6 +72,12 @@ export const galat = {
     ),
   transaksiTidakDitemukan: () =>
     new GalatAplikasi(404, 'TRANSAKSI_TIDAK_DITEMUKAN', 'Transaksi tidak ditemukan.'),
+  idTidakCocok: () =>
+    new GalatAplikasi(400, 'ID_TIDAK_COCOK', 'Identifier antrean berbeda dari identifier datanya.', {
+      field: 'id',
+    }),
+  dataBentrok: () =>
+    new GalatAplikasi(409, 'DATA_BENTROK', 'Data ditolak oleh aturan basis data.'),
   kategoriSudahAda: (nama: string) =>
     new GalatAplikasi(409, 'KATEGORI_SUDAH_ADA', `Kategori "${nama}" sudah terdaftar.`, {
       field: 'nama_kategori',
