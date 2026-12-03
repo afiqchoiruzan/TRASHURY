@@ -42,6 +42,7 @@ Backend API (`@trashury/backend`), paket bersama (`@trashury/shared`), dan selur
 | [Skema database lokal](docs/design/schema-lokal.sql) | DDL SQLite untuk basis data di mesin operator |
 | [Skema database server](docs/design/schema-azure.sql) | DDL PostgreSQL untuk basis data terpusat di Azure |
 | [Panduan deployment](docs/panduan-deployment.md) | Memasang API dan PostgreSQL di VM Azure, mengisi data awal dan data demo |
+| [Panduan integrasi frontend](docs/panduan-integrasi-frontend.md) | Menyambungkan PWA dengan API dan antrean luring |
 | [Kontrak API](docs/design/kontrak-api.md) | Spesifikasi endpoint, aturan validasi, dan bentuk galat |
 | [Metodologi AI](docs/metodologi-ai.md) | Sumber dataset, arsitektur Hybrid Cloud-Edge (SigLIP-SO400M + EfficientNet-B2), evaluasi model, dan faktor CO2e |
 | [Panduan integrasi AI frontend](docs/panduan-integrasi-ai-frontend.md) | Kode siap pakai integrasi Hybrid Cloud-Edge AI dan forecasting di Frontend PWA |

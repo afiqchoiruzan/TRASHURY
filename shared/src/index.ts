@@ -5,3 +5,4 @@ export * from './forecasting.js';
 export * from './hybridAi.js';
 export * from './sinkronisasi.js';
 export * from './antreanIndexedDb.js';
+export * from './klienApi.js';
