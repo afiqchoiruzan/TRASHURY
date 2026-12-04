@@ -29,37 +29,37 @@ import {
 /* ─────────────────────────── tokens ─────────────────────────── */
 const C = {
   /* sidebar */
-  sidebarBg:   'linear-gradient(180deg, #1a4731 0%, #145a32 60%, #0d3d22 100%)',
+  sidebarBg: 'linear-gradient(180deg, #1a4731 0%, #145a32 60%, #0d3d22 100%)',
   sidebarText: '#d1fae5',
   sidebarActive: 'rgba(255,255,255,0.12)',
   sidebarBorder: 'rgba(255,255,255,0.08)',
   /* page */
-  pageBg:   '#f0f4f1',
-  surface:  '#ffffff',
-  border:   '#e2e8f0',
+  pageBg: '#f0f4f1',
+  surface: '#ffffff',
+  border: '#e2e8f0',
   /* green brand */
-  green:        '#1a7a45',
-  greenDark:    '#145a32',
-  greenLight:   '#ecfdf5',
-  greenMid:     '#bbf7d0',
+  green: '#1a7a45',
+  greenDark: '#145a32',
+  greenLight: '#ecfdf5',
+  greenMid: '#bbf7d0',
   /* accent palette — per stat card */
-  blue:     '#0ea5e9',
-  blueLight:'#e0f2fe',
-  violet:   '#7c3aed',
-  violetLight:'#ede9fe',
-  amber:    '#d97706',
-  amberLight:'#fef3c7',
-  red:      '#dc2626',
+  blue: '#0ea5e9',
+  blueLight: '#e0f2fe',
+  violet: '#7c3aed',
+  violetLight: '#ede9fe',
+  amber: '#d97706',
+  amberLight: '#fef3c7',
+  red: '#dc2626',
   redLight: '#fee2e2',
   /* text */
-  text:      '#0f172a',
-  textSub:   '#374151',
+  text: '#0f172a',
+  textSub: '#374151',
   textMuted: '#6b7280',
   textFaint: '#9ca3af',
   /* misc */
-  radius:   '12px',
+  radius: '12px',
   radiusSm: '8px',
-  shadow:   '0 1px 3px rgba(0,0,0,0.08)',
+  shadow: '0 1px 3px rgba(0,0,0,0.08)',
   shadowMd: '0 4px 12px rgba(0,0,0,0.10)',
 };
 
@@ -222,45 +222,45 @@ function unduhBlob(blob: Blob, namaBerkas: string) {
 
 /* ═══════════════════════════════ APP ═══════════════════════════════════ */
 export default function App() {
-  const [user, setUser]         = useState(sesiAktif());
+  const [user, setUser] = useState(sesiAktif());
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [pesan, setPesan]       = useState('');
-  const [modeOffline, setModeOffline]   = useState(false);
-  const [sedangKirim, setSedangKirim]   = useState(false);
-  const [tabAktif, setTabAktif]         = useState<TabKey>('setoran');
+  const [pesan, setPesan] = useState('');
+  const [modeOffline, setModeOffline] = useState(false);
+  const [sedangKirim, setSedangKirim] = useState(false);
+  const [tabAktif, setTabAktif] = useState<TabKey>('setoran');
 
-  const [daftarNasabah, setDaftarNasabah]     = useState<Nasabah[]>([]);
-  const [daftarPetugas, setDaftarPetugas]     = useState<AkunOperator[]>([]);
-  const [daftarKategori, setDaftarKategori]   = useState<KategoriSampah[]>([]);
+  const [daftarNasabah, setDaftarNasabah] = useState<Nasabah[]>([]);
+  const [daftarPetugas, setDaftarPetugas] = useState<AkunOperator[]>([]);
+  const [daftarKategori, setDaftarKategori] = useState<KategoriSampah[]>([]);
   const [daftarKategoriSemua, setDaftarKategoriSemua] = useState<KategoriSampah[]>([]);
   const [ringkasanServer, setRingkasanServer] = useState<RekapBulananApi | null>(null);
-  const [bulanLaporan, setBulanLaporan]       = useState<string>(bulanSekarang);
-  const [sumberDampak, setSumberDampak]       = useState<SumberDampak>('server');
-  const [sedangUnduh, setSedangUnduh]         = useState<'csv' | 'pdf' | null>(null);
+  const [bulanLaporan, setBulanLaporan] = useState<string>(bulanSekarang);
+  const [sumberDampak, setSumberDampak] = useState<SumberDampak>('server');
+  const [sedangUnduh, setSedangUnduh] = useState<'csv' | 'pdf' | null>(null);
 
   /* setoran & AI */
-  const [idNasabahSetor, setIdNasabahSetor]           = useState('');
-  const [idKategori, setIdKategori]                   = useState('');
-  const [beratKg, setBeratKg]                         = useState('1');
-  const [sumberKlasifikasi, setSumberKlasifikasi]     = useState<'ai' | 'manual'>('manual');
-  const [hasilAiTeks, setHasilAiTeks]                 = useState('');
-  const [kameraAktif, setKameraAktif]                 = useState(false);
-  const [modeAI, setModeAI]                           = useState<ModeAI>('kamera');
-  const [sedangAnalisis, setSedangAnalisis]           = useState(false);
-  const [previewUnggah, setPreviewUnggah]             = useState<string | null>(null);
-  const videoRef      = useRef<HTMLVideoElement | null>(null);
+  const [idNasabahSetor, setIdNasabahSetor] = useState('');
+  const [idKategori, setIdKategori] = useState('');
+  const [beratKg, setBeratKg] = useState('1');
+  const [sumberKlasifikasi, setSumberKlasifikasi] = useState<'ai' | 'manual'>('manual');
+  const [hasilAiTeks, setHasilAiTeks] = useState('');
+  const [kameraAktif, setKameraAktif] = useState(false);
+  const [modeAI, setModeAI] = useState<ModeAI>('kamera');
+  const [sedangAnalisis, setSedangAnalisis] = useState(false);
+  const [previewUnggah, setPreviewUnggah] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const kanvasFotoRef = useRef<HTMLCanvasElement | null>(null);
-  const inputFileRef  = useRef<HTMLInputElement | null>(null);
-  const imgUnggahRef  = useRef<HTMLImageElement | null>(null);
+  const inputFileRef = useRef<HTMLInputElement | null>(null);
+  const imgUnggahRef = useRef<HTMLImageElement | null>(null);
 
   /* penarikan & nasabah */
-  const [idNasabahTarik, setIdNasabahTarik]   = useState('');
-  const [jumlahTarik, setJumlahTarik]         = useState('5000');
-  const [jenisDaftar, setJenisDaftar]         = useState<JenisPendaftaran>('nasabah');
-  const [subTabDaftar, setSubTabDaftar]       = useState<SubTabDaftar>('nasabah');
+  const [idNasabahTarik, setIdNasabahTarik] = useState('');
+  const [jumlahTarik, setJumlahTarik] = useState('5000');
+  const [jenisDaftar, setJenisDaftar] = useState<JenisPendaftaran>('nasabah');
+  const [subTabDaftar, setSubTabDaftar] = useState<SubTabDaftar>('nasabah');
   const [namaNasabahBaru, setNamaNasabahBaru] = useState('');
-  const [namaAkunBaru, setNamaAkunBaru]       = useState('');
+  const [namaAkunBaru, setNamaAkunBaru] = useState('');
   const [usernameAkunBaru, setUsernameAkunBaru] = useState('');
   const [passwordAkunBaru, setPasswordAkunBaru] = useState('');
   const [detailSaldoNasabah, setDetailSaldoNasabah] = useState<{
@@ -270,18 +270,18 @@ export default function App() {
   const [sedangMuatSaldo, setSedangMuatSaldo] = useState(false);
 
   /* pengurus: atur harga & kategori */
-  const [idKategoriEdit, setIdKategoriEdit]           = useState<string | null>(null);
-  const [hargaEdit, setHargaEdit]                     = useState('');
-  const [co2eEdit, setCo2eEdit]                       = useState('');
+  const [idKategoriEdit, setIdKategoriEdit] = useState<string | null>(null);
+  const [hargaEdit, setHargaEdit] = useState('');
+  const [co2eEdit, setCo2eEdit] = useState('');
   const [tampilTambahKategori, setTampilTambahKategori] = useState(false);
-  const [namaKategoriBaru, setNamaKategoriBaru]       = useState('');
-  const [hargaKategoriBaru, setHargaKategoriBaru]     = useState('1000');
-  const [co2eKategoriBaru, setCo2eKategoriBaru]       = useState('1');
+  const [namaKategoriBaru, setNamaKategoriBaru] = useState('');
+  const [hargaKategoriBaru, setHargaKategoriBaru] = useState('1000');
+  const [co2eKategoriBaru, setCo2eKategoriBaru] = useState('1');
 
   /* antrean */
-  const [itemPending, setItemPending]   = useState<any[]>([]);
-  const [itemSynced, setItemSynced]     = useState<any[]>([]);
-  const [itemKonflik, setItemKonflik]   = useState<any[]>([]);
+  const [itemPending, setItemPending] = useState<any[]>([]);
+  const [itemSynced, setItemSynced] = useState<any[]>([]);
+  const [itemKonflik, setItemKonflik] = useState<any[]>([]);
 
   /* ── data ── */
   async function muatRekapBulanan(bulan: string) {
@@ -652,12 +652,12 @@ export default function App() {
 
   /* ── computed ── */
   const kategoriDipilih = daftarKategori.find((k) => k.id_kategori === idKategori);
-  const perkiraanTotal  = kategoriDipilih
+  const perkiraanTotal = kategoriDipilih
     ? hitungSetoran([{
-        berat_kg: Number(beratKg) || 0,
-        harga_per_kg: kategoriDipilih.harga_per_kg,
-        faktor_co2e_per_kg: kategoriDipilih.faktor_co2e_per_kg,
-      }]).total_nominal
+      berat_kg: Number(beratKg) || 0,
+      harga_per_kg: kategoriDipilih.harga_per_kg,
+      faktor_co2e_per_kg: kategoriDipilih.faktor_co2e_per_kg,
+    }]).total_nominal
     : 0;
 
   const totalNilaiSynced = itemSynced.reduce((acc, s) => {
@@ -823,11 +823,11 @@ export default function App() {
 
   /* ══════════════════════════ MAIN LAYOUT ════════════════════════════ */
   const navItems: { key: TabKey; label: string; show: boolean }[] = [
-    { key: 'setoran',   label: 'Setoran Sampah',    show: true },
-    { key: 'penarikan', label: 'Penarikan Saldo',   show: true },
-    { key: 'nasabah',   label: 'Nasabah',            show: true },
-    { key: 'dampak',    label: 'Dampak CO2e',        show: true },
-    { key: 'pengurus',  label: 'Laporan & Kategori', show: isPengurus },
+    { key: 'setoran', label: 'Setoran Sampah', show: true },
+    { key: 'penarikan', label: 'Penarikan Saldo', show: true },
+    { key: 'nasabah', label: 'Nasabah', show: true },
+    { key: 'dampak', label: 'Dampak CO2e', show: true },
+    { key: 'pengurus', label: 'Laporan & Kategori', show: isPengurus },
   ];
 
   return (
@@ -1224,15 +1224,15 @@ export default function App() {
                           : '—';
                         const nilai = h?.total_nominal ?? h?.jumlah_tarik;
                         return (
-                        <tr key={s.id} style={{ borderTop: `1px solid ${C.border}` }}>
-                          <td style={{ padding: '8px', color: C.textSub, fontWeight: 500, textTransform: 'capitalize' }}>{s.jenis}</td>
-                          <td style={{ padding: '8px', color: C.textMuted, fontSize: 12 }}>{namaNasabah}</td>
-                          <td style={{ padding: '8px', textAlign: 'right', color: s.jenis === 'penarikan' ? C.red : C.green, fontWeight: 600 }}>
-                            {nilai !== undefined
-                              ? `${s.jenis === 'penarikan' ? '−' : '+'}Rp ${Number(nilai).toLocaleString('id-ID')}`
-                              : '—'}
-                          </td>
-                        </tr>
+                          <tr key={s.id} style={{ borderTop: `1px solid ${C.border}` }}>
+                            <td style={{ padding: '8px', color: C.textSub, fontWeight: 500, textTransform: 'capitalize' }}>{s.jenis}</td>
+                            <td style={{ padding: '8px', color: C.textMuted, fontSize: 12 }}>{namaNasabah}</td>
+                            <td style={{ padding: '8px', textAlign: 'right', color: s.jenis === 'penarikan' ? C.red : C.green, fontWeight: 600 }}>
+                              {nilai !== undefined
+                                ? `${s.jenis === 'penarikan' ? '−' : '+'}Rp ${Number(nilai).toLocaleString('id-ID')}`
+                                : '—'}
+                            </td>
+                          </tr>
                         );
                       })}
                     </tbody>
@@ -1285,7 +1285,7 @@ export default function App() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0, overflowY: 'auto' }}>
                 <div style={card}>
                   <div style={{ fontSize: 15, fontWeight: 700, color: C.text, marginBottom: 14 }}>
-                    {jenisDaftar === 'nasabah'
+                    {(!isPengurus || jenisDaftar === 'nasabah')
                       ? 'Daftarkan Nasabah Baru'
                       : jenisDaftar === 'operator'
                         ? 'Daftarkan Akun Operator'
