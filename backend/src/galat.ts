@@ -17,7 +17,8 @@ export type KodeGalat =
   | 'SALDO_TIDAK_CUKUP'
   | 'TRANSAKSI_TIDAK_DITEMUKAN'
   | 'ID_TIDAK_COCOK'
-  | 'DATA_BENTROK';
+  | 'DATA_BENTROK'
+  | 'USERNAME_SUDAH_ADA';
 
 export class GalatAplikasi extends Error {
   readonly status: number;
@@ -81,5 +82,9 @@ export const galat = {
   kategoriSudahAda: (nama: string) =>
     new GalatAplikasi(409, 'KATEGORI_SUDAH_ADA', `Kategori "${nama}" sudah terdaftar.`, {
       field: 'nama_kategori',
+    }),
+  usernameSudahAda: (username: string) =>
+    new GalatAplikasi(409, 'USERNAME_SUDAH_ADA', `Username "${username}" sudah digunakan.`, {
+      field: 'username',
     }),
 };

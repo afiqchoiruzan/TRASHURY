@@ -106,6 +106,18 @@ export const masuk = z.object({
   password: z.string().min(1, 'Kata sandi wajib diisi.'),
 });
 
+export const buatOperator = z.object({
+  nama: z.string().trim().min(1, 'Nama wajib diisi.').max(120),
+  username: z
+    .string()
+    .trim()
+    .min(3, 'Username minimal 3 karakter.')
+    .max(60)
+    .regex(/^[a-zA-Z0-9._-]+$/, 'Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.'),
+  password: z.string().min(8, 'Kata sandi minimal 8 karakter.').max(128),
+  peran: z.enum(['operator', 'pengurus']),
+});
+
 export const saringLaporan = z.object({
   bulan: z
     .string({ required_error: 'Bulan wajib diisi dalam bentuk YYYY-MM.' })

@@ -7,6 +7,14 @@ export interface Sesi {
   operator: { id_operator: string; nama: string; peran: Peran };
 }
 
+export interface AkunOperator {
+  id_operator: string;
+  nama: string;
+  username: string;
+  peran: Peran;
+  created_at: string;
+}
+
 export interface Halaman<T> {
   data: T[];
   meta: { page: number; per_page: number; total: number };
@@ -102,6 +110,14 @@ export class KlienApi {
 
   async hapusNasabah(id: string): Promise<void> {
     await this.panggil('DELETE', `/nasabah/${id}`);
+  }
+
+  async daftarOperator(): Promise<AkunOperator[]> {
+    return (await this.json<{ data: AkunOperator[] }>('GET', '/operator')).data;
+  }
+
+  buatOperator(data: { nama: string; username: string; password: string; peran: Peran }) {
+    return this.json<AkunOperator>('POST', '/operator', data);
   }
 
   async daftarKategori(termasukNonaktif = false): Promise<KategoriSampah[]> {

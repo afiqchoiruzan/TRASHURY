@@ -18,6 +18,7 @@ import {
 import { klasifikasiGambar } from './services/ai';
 import {
   bulatkanCo2e,
+  type AkunOperator,
   type BarisBukuTabungan,
   type KategoriSampah,
   type Nasabah,
@@ -197,6 +198,8 @@ function NavItem({ label, active, onClick }: { label: string; active: boolean; o
 type TabKey = 'setoran' | 'penarikan' | 'nasabah' | 'dampak' | 'pengurus';
 type ModeAI = 'kamera' | 'unggah';
 type SumberDampak = 'server' | 'lokal';
+type JenisPendaftaran = 'nasabah' | 'operator' | 'pengurus';
+type SubTabDaftar = 'nasabah' | 'petugas';
 
 /** Rata-rata serapan karbon 1 pohon dewasa per tahun (≈ 48 lbs / 21,77 kg CO2e). */
 const CO2E_PER_POHON_KG = 21.77;
@@ -228,6 +231,7 @@ export default function App() {
   const [tabAktif, setTabAktif]         = useState<TabKey>('setoran');
 
   const [daftarNasabah, setDaftarNasabah]     = useState<Nasabah[]>([]);
+  const [daftarPetugas, setDaftarPetugas]     = useState<AkunOperator[]>([]);
   const [daftarKategori, setDaftarKategori]   = useState<KategoriSampah[]>([]);
   const [daftarKategoriSemua, setDaftarKategoriSemua] = useState<KategoriSampah[]>([]);
   const [ringkasanServer, setRingkasanServer] = useState<RekapBulananApi | null>(null);
@@ -253,7 +257,12 @@ export default function App() {
   /* penarikan & nasabah */
   const [idNasabahTarik, setIdNasabahTarik]   = useState('');
   const [jumlahTarik, setJumlahTarik]         = useState('5000');
+  const [jenisDaftar, setJenisDaftar]         = useState<JenisPendaftaran>('nasabah');
+  const [subTabDaftar, setSubTabDaftar]       = useState<SubTabDaftar>('nasabah');
   const [namaNasabahBaru, setNamaNasabahBaru] = useState('');
+  const [namaAkunBaru, setNamaAkunBaru]       = useState('');
+  const [usernameAkunBaru, setUsernameAkunBaru] = useState('');
+  const [passwordAkunBaru, setPasswordAkunBaru] = useState('');
   const [detailSaldoNasabah, setDetailSaldoNasabah] = useState<{
     saldo: SaldoNasabah;
     buku: BarisBukuTabungan[];
@@ -301,11 +310,14 @@ export default function App() {
         setIdNasabahTarik((p) => p || data.nasabah[0].id_nasabah);
       }
       if (data.kategori[0]) setIdKategori((p) => p || data.kategori[0].id_kategori);
-      const [semuaKat] = await Promise.all([
+      const aktifPengurus = (sesiAktif()?.operator as any)?.peran === 'pengurus';
+      const [semuaKat, petugas] = await Promise.all([
         api.daftarKategori(true).catch(() => data.kategori),
+        aktifPengurus ? api.daftarOperator().catch(() => []) : Promise.resolve([]),
         muatRekapBulanan(bulan),
       ]);
       setDaftarKategoriSemua(semuaKat);
+      if (aktifPengurus) setDaftarPetugas(petugas);
     } catch (err) {
       if (err instanceof GalatApi && err.status === 401) {
         keluar(); setUser(null);
@@ -462,6 +474,42 @@ export default function App() {
       setNamaNasabahBaru('');
       setPesan('Nasabah baru masuk antrean sinkronisasi.');
       void jalankanSinkronAman();
+    } finally { setSedangKirim(false); }
+  }
+
+  async function handleAkunBaru(e: React.FormEvent) {
+    e.preventDefault();
+    if (jenisDaftar === 'nasabah' || sedangKirim) return;
+    const nama = namaAkunBaru.trim();
+    const uname = usernameAkunBaru.trim();
+    if (!nama || uname.length < 3 || passwordAkunBaru.length < 8) {
+      setPesan('Nama wajib diisi, username minimal 3 karakter, dan kata sandi minimal 8 karakter.');
+      return;
+    }
+    setSedangKirim(true);
+    try {
+      const baru = await api.buatOperator({
+        nama,
+        username: uname,
+        password: passwordAkunBaru,
+        peran: jenisDaftar,
+      });
+      setNamaAkunBaru('');
+      setUsernameAkunBaru('');
+      setPasswordAkunBaru('');
+      setSubTabDaftar('petugas');
+      setPesan(`Akun ${baru.peran} "${baru.nama}" (@${baru.username}) berhasil didaftarkan.`);
+      await muatDataMaster();
+    } catch (err) {
+      if (err instanceof GalatApi && err.status === 401) {
+        keluar(); setUser(null);
+        setPesan('Sesi habis, silakan login kembali.');
+        return;
+      }
+      const pesanGalat = err instanceof GalatApi
+        ? err.galat.message
+        : (err instanceof Error ? err.message : 'Gagal mendaftarkan akun');
+      setPesan(`Gagal: ${pesanGalat}`);
     } finally { setSedangKirim(false); }
   }
 
@@ -1236,16 +1284,83 @@ export default function App() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 16, flex: 1, minHeight: 0 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0, overflowY: 'auto' }}>
                 <div style={card}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: C.text, marginBottom: 18 }}>Daftarkan Nasabah Baru</div>
-                  <form onSubmit={handleNasabahBaru} style={{ display: 'grid', gap: 14 }}>
-                    <label style={fieldStyle}>
-                      <span style={fieldLabelStyle}>Nama Lengkap</span>
-                      <input style={inputStyle} placeholder="Contoh: Budi Santoso" value={namaNasabahBaru} onChange={(e) => setNamaNasabahBaru(e.target.value)} />
+                  <div style={{ fontSize: 15, fontWeight: 700, color: C.text, marginBottom: 14 }}>
+                    {jenisDaftar === 'nasabah'
+                      ? 'Daftarkan Nasabah Baru'
+                      : jenisDaftar === 'operator'
+                        ? 'Daftarkan Akun Operator'
+                        : 'Daftarkan Akun Pengurus'}
+                  </div>
+
+                  {isPengurus && (
+                    <label style={{ ...fieldStyle, marginBottom: 12 }}>
+                      <span style={fieldLabelStyle}>Jenis Pendaftaran</span>
+                      <select
+                        style={inputStyle}
+                        value={jenisDaftar}
+                        onChange={(e) => setJenisDaftar(e.target.value as JenisPendaftaran)}
+                      >
+                        <option value="nasabah">Nasabah</option>
+                        <option value="operator">Akun Operator</option>
+                        <option value="pengurus">Akun Pengurus</option>
+                      </select>
                     </label>
-                    <BtnGreen type="submit" disabled={sedangKirim}>
-                      {sedangKirim ? 'Mendaftarkan…' : 'Daftarkan Nasabah'}
-                    </BtnGreen>
-                  </form>
+                  )}
+
+                  {(!isPengurus || jenisDaftar === 'nasabah') ? (
+                    <form onSubmit={handleNasabahBaru} style={{ display: 'grid', gap: 14 }}>
+                      <label style={fieldStyle}>
+                        <span style={fieldLabelStyle}>Nama Lengkap</span>
+                        <input style={inputStyle} placeholder="Contoh: Budi Santoso" value={namaNasabahBaru} onChange={(e) => setNamaNasabahBaru(e.target.value)} />
+                      </label>
+                      <BtnGreen type="submit" disabled={sedangKirim}>
+                        {sedangKirim ? 'Mendaftarkan…' : 'Daftarkan Nasabah'}
+                      </BtnGreen>
+                    </form>
+                  ) : (
+                    <form onSubmit={handleAkunBaru} style={{ display: 'grid', gap: 12 }}>
+                      <label style={fieldStyle}>
+                        <span style={fieldLabelStyle}>Nama Lengkap</span>
+                        <input
+                          style={inputStyle}
+                          placeholder={jenisDaftar === 'operator' ? 'Contoh: Sari Kasir' : 'Contoh: Andi Pengurus'}
+                          value={namaAkunBaru}
+                          onChange={(e) => setNamaAkunBaru(e.target.value)}
+                          required
+                        />
+                      </label>
+                      <label style={fieldStyle}>
+                        <span style={fieldLabelStyle}>Username</span>
+                        <input
+                          style={inputStyle}
+                          placeholder="Minimal 3 karakter (huruf/angka)"
+                          value={usernameAkunBaru}
+                          onChange={(e) => setUsernameAkunBaru(e.target.value)}
+                          minLength={3}
+                          required
+                        />
+                      </label>
+                      <label style={fieldStyle}>
+                        <span style={fieldLabelStyle}>Kata Sandi</span>
+                        <input
+                          style={inputStyle}
+                          type="password"
+                          placeholder="Minimal 8 karakter"
+                          value={passwordAkunBaru}
+                          onChange={(e) => setPasswordAkunBaru(e.target.value)}
+                          minLength={8}
+                          required
+                        />
+                      </label>
+                      <BtnGreen type="submit" disabled={sedangKirim}>
+                        {sedangKirim
+                          ? 'Mendaftarkan…'
+                          : jenisDaftar === 'operator'
+                            ? 'Daftarkan Akun Operator'
+                            : 'Daftarkan Akun Pengurus'}
+                      </BtnGreen>
+                    </form>
+                  )}
                 </div>
 
                 {detailSaldoNasabah && (
@@ -1306,65 +1421,124 @@ export default function App() {
               </div>
 
               <div style={{ ...card, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 14, flexShrink: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>
-                    Daftar Nasabah <span style={{ fontSize: 13, color: C.textMuted, fontWeight: 400 }}>({daftarNasabah.length})</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <button
+                      type="button"
+                      onClick={() => setSubTabDaftar('nasabah')}
+                      style={{
+                        background: (!isPengurus || subTabDaftar === 'nasabah') ? C.green : 'transparent',
+                        color: (!isPengurus || subTabDaftar === 'nasabah') ? '#fff' : C.textMuted,
+                        border: `1px solid ${(!isPengurus || subTabDaftar === 'nasabah') ? C.green : C.border}`,
+                        borderRadius: 6, padding: '5px 10px', fontSize: 12, fontWeight: 700,
+                        cursor: 'pointer', fontFamily: 'inherit',
+                      }}
+                    >
+                      Daftar Nasabah ({daftarNasabah.length})
+                    </button>
+                    {isPengurus && (
+                      <button
+                        type="button"
+                        onClick={() => setSubTabDaftar('petugas')}
+                        style={{
+                          background: subTabDaftar === 'petugas' ? C.green : 'transparent',
+                          color: subTabDaftar === 'petugas' ? '#fff' : C.textMuted,
+                          border: `1px solid ${subTabDaftar === 'petugas' ? C.green : C.border}`,
+                          borderRadius: 6, padding: '5px 10px', fontSize: 12, fontWeight: 700,
+                          cursor: 'pointer', fontFamily: 'inherit',
+                        }}
+                      >
+                        Akun Petugas ({daftarPetugas.length})
+                      </button>
+                    )}
                   </div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: C.green, background: C.greenLight, border: `1px solid ${C.greenMid}`, borderRadius: 6, padding: '4px 10px' }}>
-                    Total Saldo: Rp {daftarNasabah.reduce((acc, n) => acc + Number(n.total_saldo ?? 0), 0).toLocaleString('id-ID')}
-                  </div>
+                  {(!isPengurus || subTabDaftar === 'nasabah') && (
+                    <div style={{ fontSize: 12, fontWeight: 700, color: C.green, background: C.greenLight, border: `1px solid ${C.greenMid}`, borderRadius: 6, padding: '4px 10px' }}>
+                      Total Saldo: Rp {daftarNasabah.reduce((acc, n) => acc + Number(n.total_saldo ?? 0), 0).toLocaleString('id-ID')}
+                    </div>
+                  )}
                 </div>
                 <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                    <thead style={{ position: 'sticky', top: 0 }}>
-                      <tr style={{ background: C.surface }}>
-                        <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>#</th>
-                        <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Nama</th>
-                        <th style={{ textAlign: 'right', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Saldo</th>
-                        <th style={{ textAlign: 'center', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {daftarNasabah.map((n, i) => (
-                        <tr key={n.id_nasabah} style={{ borderTop: i > 0 ? `1px solid ${C.border}` : 'none' }}>
-                          <td style={{ padding: '9px 8px', color: C.textFaint }}>{i + 1}</td>
-                          <td style={{ padding: '9px 8px', fontWeight: 500, color: C.textSub }}>{n.nama}</td>
-                          <td style={{ padding: '9px 8px', textAlign: 'right', color: C.green, fontWeight: 600 }}>
-                            {`Rp ${Number(n.total_saldo ?? 0).toLocaleString('id-ID')}`}
-                          </td>
-                          <td style={{ padding: '9px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                            <button
-                              type="button"
-                              onClick={() => void handleLihatSaldo(n)}
-                              disabled={sedangMuatSaldo}
-                              title="Lihat saldo dan buku tabungan"
-                              style={{
-                                background: 'none', border: `1px solid ${C.green}`,
-                                color: C.green, borderRadius: 5,
-                                padding: '2px 8px', fontSize: 11,
-                                fontWeight: 600, cursor: sedangMuatSaldo ? 'wait' : 'pointer',
-                                fontFamily: 'inherit', marginRight: isPengurus ? 6 : 0,
-                              }}
-                            >Buku</button>
-                            {isPengurus && (
-                              <button
-                                onClick={() => void handleHapusNasabah(n.id_nasabah, n.nama)}
-                                disabled={sedangKirim}
-                                title="Hapus nasabah"
-                                style={{
-                                  background: 'none', border: `1px solid ${C.red}`,
-                                  color: C.red, borderRadius: 5,
-                                  padding: '2px 10px', fontSize: 11,
-                                  fontWeight: 600, cursor: sedangKirim ? 'not-allowed' : 'pointer',
-                                  fontFamily: 'inherit',
-                                }}
-                              >Hapus</button>
-                            )}
-                          </td>
+                  {isPengurus && subTabDaftar === 'petugas' ? (
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                      <thead style={{ position: 'sticky', top: 0 }}>
+                        <tr style={{ background: C.surface }}>
+                          <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>#</th>
+                          <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Nama</th>
+                          <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Username</th>
+                          <th style={{ textAlign: 'center', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Peran</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {daftarPetugas.map((p, i) => (
+                          <tr key={p.id_operator} style={{ borderTop: i > 0 ? `1px solid ${C.border}` : 'none' }}>
+                            <td style={{ padding: '9px 8px', color: C.textFaint }}>{i + 1}</td>
+                            <td style={{ padding: '9px 8px', fontWeight: 500, color: C.textSub }}>{p.nama}</td>
+                            <td style={{ padding: '9px 8px', color: C.textMuted }}>@{p.username}</td>
+                            <td style={{ padding: '9px 8px', textAlign: 'center' }}>
+                              <span style={{
+                                display: 'inline-block', padding: '2px 8px', borderRadius: 5, fontSize: 11, fontWeight: 700,
+                                textTransform: 'capitalize',
+                                background: p.peran === 'pengurus' ? C.violetLight : C.greenLight,
+                                color: p.peran === 'pengurus' ? C.violet : C.green,
+                              }}>{p.peran}</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                      <thead style={{ position: 'sticky', top: 0 }}>
+                        <tr style={{ background: C.surface }}>
+                          <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>#</th>
+                          <th style={{ textAlign: 'left', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Nama</th>
+                          <th style={{ textAlign: 'right', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Saldo</th>
+                          <th style={{ textAlign: 'center', padding: '6px 8px', color: C.textMuted, fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: `1px solid ${C.border}` }}>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {daftarNasabah.map((n, i) => (
+                          <tr key={n.id_nasabah} style={{ borderTop: i > 0 ? `1px solid ${C.border}` : 'none' }}>
+                            <td style={{ padding: '9px 8px', color: C.textFaint }}>{i + 1}</td>
+                            <td style={{ padding: '9px 8px', fontWeight: 500, color: C.textSub }}>{n.nama}</td>
+                            <td style={{ padding: '9px 8px', textAlign: 'right', color: C.green, fontWeight: 600 }}>
+                              {`Rp ${Number(n.total_saldo ?? 0).toLocaleString('id-ID')}`}
+                            </td>
+                            <td style={{ padding: '9px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => void handleLihatSaldo(n)}
+                                disabled={sedangMuatSaldo}
+                                title="Lihat saldo dan buku tabungan"
+                                style={{
+                                  background: 'none', border: `1px solid ${C.green}`,
+                                  color: C.green, borderRadius: 5,
+                                  padding: '2px 8px', fontSize: 11,
+                                  fontWeight: 600, cursor: sedangMuatSaldo ? 'wait' : 'pointer',
+                                  fontFamily: 'inherit', marginRight: isPengurus ? 6 : 0,
+                                }}
+                              >Buku</button>
+                              {isPengurus && (
+                                <button
+                                  onClick={() => void handleHapusNasabah(n.id_nasabah, n.nama)}
+                                  disabled={sedangKirim}
+                                  title="Hapus nasabah"
+                                  style={{
+                                    background: 'none', border: `1px solid ${C.red}`,
+                                    color: C.red, borderRadius: 5,
+                                    padding: '2px 10px', fontSize: 11,
+                                    fontWeight: 600, cursor: sedangKirim ? 'not-allowed' : 'pointer',
+                                    fontFamily: 'inherit',
+                                  }}
+                                >Hapus</button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               </div>
             </div>
